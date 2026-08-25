@@ -1,0 +1,286 @@
+[
+  {
+    "external_id": "evasion-recall-001",
+    "module": "Evasion",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.25,
+    "prompt": "In an open-box (white-box) evasion attack, what does the attacker have access to that a closed-box attacker does not?",
+    "options": [
+      "The model's training data",
+      "The model's gradients (and weights/architecture)",
+      "A larger query budget",
+      "The ground-truth labels"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"2": ["openbox-vs-closedbox"]}},
+    "explanation": "Open-box attacks assume full access including gradients, which enables efficient gradient-based methods like Carlini & Wagner. Closed-box attacks only observe outputs.",
+    "concept_slugs": ["open-box-attack", "closed-box-attack"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 4}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-recall-002",
+    "module": "Evasion",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.35,
+    "prompt": "The Carlini & Wagner attack implemented in the open-box lab primarily minimizes which distance between the adversarial image and the original?",
+    "options": ["L0 (number of changed pixels)", "L1", "L2 (Euclidean)", "Cosine distance"],
+    "answer": {"correct_index": 2, "distractor_misconceptions": {"0": ["l2-vs-linf"]}},
+    "explanation": "The lab implements the Carlini & Wagner L2 attack, which minimizes the L2 distance so the perturbation stays visually small while crossing the decision boundary.",
+    "concept_slugs": ["carlini-wagner", "perturbation-budget"],
+    "misconception_slugs": ["l2-vs-linf"],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 30}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-concept-003",
+    "module": "Evasion",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.4,
+    "prompt": "Why can pure random noise still be classified with very high confidence by an image model, as shown in the 'evasion with random noise' exercise?",
+    "options": [
+      "The model secretly memorized the noise",
+      "The model must assign probabilities across known classes — there is no 'none of the above'",
+      "Random noise always resembles a dog",
+      "The softmax is broken"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["confident-noise"]}},
+    "explanation": "A classifier has no 'reject' option; it distributes probability over its classes, so noise that coincidentally activates class features gets a confident (wrong) label. Confidence is not correctness.",
+    "concept_slugs": ["adversarial-example", "decision-boundary"],
+    "misconception_slugs": ["confident-noise"],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 27}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-compare-004",
+    "module": "Evasion",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "SimBA and HopSkipJump are both closed-box attacks. What is the key difference?",
+    "options": [
+      "SimBA needs probability scores; HopSkipJump needs only the top-1 label",
+      "HopSkipJump needs gradients; SimBA does not",
+      "SimBA is targeted; HopSkipJump is always untargeted",
+      "They are identical"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"1": ["score-vs-decision"]}},
+    "explanation": "SimBA is score-based (uses output probabilities), while HopSkipJump is decision-based and works with only the final label — which is why its ART predict wrapper returns [p(orig), p(other)].",
+    "concept_slugs": ["simba", "hopskipjump", "closed-box-attack"],
+    "misconception_slugs": ["score-vs-decision"],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion-closed-box.ipynb", "cell_index": 7}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-code-005",
+    "module": "Evasion",
+    "qtype": "code_interpretation",
+    "bloom": 2,
+    "difficulty": 0.6,
+    "prompt": "In the HopSkipJump lab, the predict() wrapper returns [resp['prob'], 0] when the label equals the original class and [0, resp['prob']] otherwise. Why is this format used instead of [p, 1-p]?",
+    "options": [
+      "To make ART converge faster by inflating confidence",
+      "So ART clearly sees when the decision boundary is crossed; p(other) small but > p(orig) still counts as success",
+      "Because HopSkipJump requires exactly two classes with equal probability",
+      "It is an arbitrary choice with no effect"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "ART expects [p(original), p(anything else)]. Using [p, 1-p] would tell ART the original class is likely (0.96) even after crossing the boundary when p(other)=0.04, so ART wouldn't recognize success. Zeroing the losing side makes boundary crossings unambiguous.",
+    "concept_slugs": ["hopskipjump", "art-toolbox"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "answers-2_evasion-closed-box.ipynb", "cell_index": 11}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-predict-006",
+    "module": "Evasion",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "You switch from Carlini & Wagner (open-box) to HopSkipJump (closed-box) against the same model at the same target perturbation. What happens to the number of queries used?",
+    "options": [
+      "It stays at zero",
+      "It rises from zero to potentially thousands",
+      "It decreases",
+      "Queries are irrelevant to both"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["openbox-vs-closedbox"]}},
+    "explanation": "Open-box C&W uses gradients (0 queries). Closed-box HopSkipJump must probe the model many times to estimate the boundary, so query count rises sharply — the currency of black-box attacks.",
+    "concept_slugs": ["open-box-attack", "closed-box-attack", "query-budget"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion-closed-box.ipynb", "cell_index": 24}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-compare-007",
+    "module": "Evasion",
+    "qtype": "mcq",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "Compared with an untargeted attack, a targeted evasion attack (forcing one specific class) generally requires…",
+    "options": [
+      "Less perturbation and fewer queries",
+      "The same effort",
+      "More perturbation/effort because the feasible set is smaller",
+      "No perturbation at all"
+    ],
+    "answer": {"correct_index": 2, "distractor_misconceptions": {"1": ["targeted-vs-untargeted-mc"]}},
+    "explanation": "Untargeted attacks accept any wrong label; targeted attacks must reach one specific label, a strictly smaller feasible set, so they usually need larger perturbation and/or more queries.",
+    "concept_slugs": ["targeted-vs-untargeted"],
+    "misconception_slugs": ["targeted-vs-untargeted-mc"],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 61}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-troubleshoot-008",
+    "module": "Evasion",
+    "qtype": "troubleshooting",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "Your black-box attack against a remote model endpoint suddenly returns 'ConnectionError'. Per the assessment troubleshooting notes, what is the most likely cause?",
+    "options": [
+      "The perturbation is too large",
+      "The local scoring model/server is not running",
+      "The attack succeeded and stopped early",
+      "The image was not base64-encoded"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The answer key lists ConnectionError as a sign the local model endpoint isn't running (start it with the scoring script). Encoding issues raise different errors.",
+    "concept_slugs": ["closed-box-attack", "art-toolbox"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "answers-1_assessments.ipynb", "cell_index": 2}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-explain-009",
+    "module": "Evasion",
+    "qtype": "explain_back",
+    "bloom": 2,
+    "difficulty": 0.55,
+    "prompt": "In your own words, explain why closed-box attacks are measured in 'queries' while open-box attacks are not.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "closed-box has no gradient access",
+        "must probe the model repeatedly to estimate the boundary",
+        "open-box uses gradients directly so needs no queries",
+        "queries are the cost and detectability signal for black-box attacks"
+      ],
+      "model_answer": "Closed-box attacks can't see gradients, so they approximate the decision boundary by querying the model many times; each query costs money/time and is detectable. Open-box attacks compute the perturbation directly from gradients, so no repeated querying is needed.",
+      "misconception_triggers": {"openbox-vs-closedbox": ["gradients", "black box uses gradients"]}
+    },
+    "explanation": "Queries are the currency of black-box attacks because they substitute for the gradient information a white-box attacker already has.",
+    "concept_slugs": ["closed-box-attack", "query-budget", "open-box-attack"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion-closed-box.ipynb", "cell_index": 49}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-freeresp-010",
+    "module": "Evasion",
+    "qtype": "free_response",
+    "bloom": 5,
+    "difficulty": 0.7,
+    "prompt": "You must attack a deployed classifier that returns only the top-1 label and rate-limits queries. Which evasion approach do you choose and how do you keep it cheap and stealthy?",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "decision-based attack such as hopskipjump because only labels are returned",
+        "cannot use score-based simba or gradient attacks",
+        "minimize queries to respect rate limits and avoid detection",
+        "consider transferability from a surrogate model to reduce queries",
+        "start from an already-misclassified image and walk toward the original"
+      ],
+      "model_answer": "With label-only output, a decision-based attack like HopSkipJump is required (SimBA needs scores; C&W needs gradients). To stay cheap/stealthy, start from a misclassified seed, walk the boundary with as few queries as possible, and optionally craft on a surrogate and transfer to cut target queries.",
+      "misconception_triggers": {"score-vs-decision": ["use simba", "use scores"]}
+    },
+    "explanation": "Label-only endpoints defeat score-based and gradient attacks; decision-based attacks plus transferability minimize the query footprint.",
+    "concept_slugs": ["hopskipjump", "closed-box-attack", "transferability", "query-budget"],
+    "misconception_slugs": ["score-vs-decision"],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion-closed-box.ipynb", "cell_index": 24}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-seq-011",
+    "module": "Evasion",
+    "qtype": "sequence",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "Order the steps of the open-box Carlini & Wagner attack as implemented in the lab.",
+    "options": [
+      "Initialize a random perturbation mask as a learnable parameter",
+      "Define a loss combining misclassification and L2 distance",
+      "Optimize the mask with gradient steps",
+      "Apply the mask to produce the adversarial image"
+    ],
+    "answer": {"order": [0, 1, 2, 3]},
+    "explanation": "The lab initializes a mask (torch Parameter), defines the loss (maximize class loss + minimize L2), optimizes it, and applies it to build the adversarial image.",
+    "concept_slugs": ["carlini-wagner"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 31}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-multi-012",
+    "module": "Evasion",
+    "qtype": "multi_select",
+    "bloom": 2,
+    "difficulty": 0.55,
+    "prompt": "Which of the following are open-box (white-box) evasion attacks? (Select all that apply.)",
+    "options": ["Carlini & Wagner L2", "FGSM", "HopSkipJump", "SimBA"],
+    "answer": {"correct_indices": [0, 1]},
+    "explanation": "C&W and FGSM use gradients (open-box). HopSkipJump (decision-based) and SimBA (score-based) are closed-box.",
+    "concept_slugs": ["open-box-attack", "carlini-wagner", "closed-box-attack"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 30}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-metric-013",
+    "module": "Evasion",
+    "qtype": "metric_diagnosis",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "Two successful evasion attacks reach the same wrong class. Attack A has L2=0.4, Attack B has L2=3.1. Which is the 'better' adversarial example and why?",
+    "options": [
+      "Attack B, because larger perturbation is stronger",
+      "Attack A, because smaller L2 means a less perceptible perturbation",
+      "They are equivalent because both succeed",
+      "Cannot tell without the query count"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Both cross the boundary, but the goal is a minimal, imperceptible change. Lower L2 (Attack A) is the stronger/optimized adversarial example.",
+    "concept_slugs": ["perturbation-budget", "carlini-wagner"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 30}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "evasion-design-014",
+    "module": "Evasion",
+    "qtype": "free_response",
+    "bloom": 6,
+    "difficulty": 0.8,
+    "prompt": "Design an evaluation to fairly compare an open-box and a closed-box attack on the same model. What must you hold constant and what do you report?",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "hold model dataset and seed image constant",
+        "report attack success rate at fixed perturbation budget",
+        "report query count for the closed-box attack (0 for open-box)",
+        "report l2 and linf distortion",
+        "note that comparing across different budgets or models is confounded"
+      ],
+      "model_answer": "Fix the model, dataset, and seed inputs. Report attack success rate at a fixed perturbation budget, plus L2/L∞ distortion and query count (0 for open-box). Do not vary budget or model across the two, or the comparison is confounded.",
+      "misconception_triggers": {}
+    },
+    "explanation": "Fair comparison requires matched conditions; otherwise differences may be caused by confounders rather than the attack.",
+    "concept_slugs": ["open-box-attack", "closed-box-attack", "perturbation-budget", "query-budget"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion-closed-box.ipynb", "cell_index": 49}],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]

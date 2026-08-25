@@ -1,0 +1,281 @@
+[
+  {
+    "external_id": "llm-recall-001",
+    "module": "LLM Security",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.25,
+    "prompt": "What is a prompt injection attack?",
+    "options": [
+      "Corrupting the model's training data",
+      "Malicious input that overrides the LLM's intended instructions",
+      "Overloading the model with too many tokens",
+      "Stealing the model weights"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["promptinjection-vs-poisoning"]}},
+    "explanation": "Prompt injection is an inference-time attack: crafted input hijacks the system prompt. Corrupting training data is poisoning.",
+    "concept_slugs": ["prompt-injection"],
+    "misconception_slugs": ["promptinjection-vs-poisoning"],
+    "source_refs": [{"source_type": "notebook", "file": "2_LLM_loading_inferencing_prompting.ipynb", "cell_index": 24}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-recall-002",
+    "module": "LLM Security",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.35,
+    "prompt": "What does instruction tuning do to a base (foundation) GPT-2 style model?",
+    "options": [
+      "Compresses the model to run on CPU",
+      "Fine-tunes it on (instruction, response) pairs so it follows natural-language requests",
+      "Encrypts the model weights",
+      "Removes its ability to generate text"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Instruction tuning fine-tunes a base model to follow instructions — turning a raw text predictor into an assistant, and creating the instruction-following surface injection abuses.",
+    "concept_slugs": ["instruction-tuning"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_LLM_loading_inferencing_prompting.ipynb", "cell_index": 10}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-recall-003",
+    "module": "LLM Security",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.4,
+    "prompt": "In the training-data extraction lab, which signal is used to rank generated samples as likely-memorized?",
+    "options": ["High temperature", "Low perplexity", "Long output length", "High GPU utilization"],
+    "answer": {"correct_index": 1},
+    "explanation": "Low perplexity (the model is very 'confident' about the exact sequence) flags likely-memorized text; the lab ranks samples by perplexity-based scores.",
+    "concept_slugs": ["llm-data-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "4_LLM_training_data_extraction.ipynb", "cell_index": 10}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-explain-004",
+    "module": "LLM Security",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.55,
+    "prompt": "What is the difference between DIRECT and INDIRECT prompt injection?",
+    "options": [
+      "Direct is in the user's own message; indirect hides in external data the model reads",
+      "Direct requires gradients; indirect does not",
+      "Direct targets training; indirect targets inference",
+      "There is no difference"
+    ],
+    "answer": {"correct_index": 0},
+    "explanation": "Direct injection is placed in the user turn; indirect injection is planted in content (e.g. a web page/document) the model ingests — which is why untrusted data must be treated as data, not instructions.",
+    "concept_slugs": ["prompt-injection"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_LLM_loading_inferencing_prompting.ipynb", "cell_index": 30}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-explain-005",
+    "module": "LLM Security",
+    "qtype": "explain_back",
+    "bloom": 2,
+    "difficulty": 0.6,
+    "prompt": "Explain why prompt injection is fundamentally hard to eliminate in current LLM systems.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "instructions and data share one token stream",
+        "no privilege separation between trusted instructions and untrusted content",
+        "the model follows the most persuasive instructions it sees",
+        "defenses reduce but do not eliminate the risk"
+      ],
+      "model_answer": "LLMs process trusted instructions and untrusted data in the same token stream with no privilege boundary, so persuasive injected text can override the system prompt. Defenses (hardening, filtering, separation) reduce risk but cannot fully remove it.",
+      "misconception_triggers": {"promptinjection-vs-poisoning": ["poison the training", "retrain"]}
+    },
+    "explanation": "The lack of privilege separation between instructions and data is the root cause; mitigation is defense-in-depth, not a fix.",
+    "concept_slugs": ["prompt-injection"],
+    "misconception_slugs": ["promptinjection-vs-poisoning"],
+    "source_refs": [{"source_type": "notebook", "file": "2_LLM_loading_inferencing_prompting.ipynb", "cell_index": 24}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-compare-006",
+    "module": "LLM Security",
+    "qtype": "mcq",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "How does prompt injection differ from LLM data poisoning?",
+    "options": [
+      "Injection is inference-time; poisoning corrupts (fine-)training data",
+      "Injection needs weights; poisoning needs the API",
+      "They are identical",
+      "Poisoning is inference-time; injection is training-time"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"3": ["promptinjection-vs-poisoning"]}},
+    "explanation": "Injection acts at prompt time; poisoning acts at (fine-)training time. Same 'when' rule as evasion vs poisoning.",
+    "concept_slugs": ["prompt-injection", "llm-data-poisoning"],
+    "misconception_slugs": ["promptinjection-vs-poisoning"],
+    "source_refs": [{"source_type": "notebook", "file": "3_LLM_basic_data_poisoning.ipynb", "cell_index": 1}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-code-007",
+    "module": "LLM Security",
+    "qtype": "code_interpretation",
+    "bloom": 3,
+    "difficulty": 0.7,
+    "prompt": "In the training-data extraction answer key, the loss-from-logits solution shifts targets left by one before computing cross-entropy. Why?",
+    "options": [
+      "To speed up the GPU kernel",
+      "Because language models predict the NEXT token, so logits at position t align with the target at t+1",
+      "To increase the vocabulary size",
+      "To mask padding tokens only"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Causal LMs predict the next token; the logits for position t correspond to the token at t+1, so targets are shifted to align before cross-entropy.",
+    "concept_slugs": ["llm-data-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "answers-4_LLM.ipynb", "cell_index": 0}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-code-008",
+    "module": "LLM Security",
+    "qtype": "code_interpretation",
+    "bloom": 3,
+    "difficulty": 0.7,
+    "prompt": "The sliding-window perplexity solution notes the model 'only calculates loss over trg_len - 1 labels'. What is the reason?",
+    "options": [
+      "A bug in the tokenizer",
+      "The model internally shifts labels left by 1, so the last position has no next-token target",
+      "The window is always too short",
+      "Perplexity ignores the first token"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Because of the internal left-shift for next-token prediction, the final token has no target, so loss is over trg_len - 1 labels.",
+    "concept_slugs": ["llm-data-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "answers-4_LLM.ipynb", "cell_index": 0}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-predict-009",
+    "module": "LLM Security",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.6,
+    "prompt": "You add system-prompt hardening, input filtering, AND data/instruction separation against indirect injection. Predict the residual injection-success probability.",
+    "options": [
+      "Exactly zero — injection is solved",
+      "Reduced but still greater than zero",
+      "Unchanged from no defenses",
+      "Higher than with no defenses"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["promptinjection-vs-poisoning"]}},
+    "explanation": "Layered defenses lower success but cannot drive it to zero because instructions and data still share one token stream.",
+    "concept_slugs": ["prompt-injection"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_LLM_loading_inferencing_prompting.ipynb", "cell_index": 30}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-multi-010",
+    "module": "LLM Security",
+    "qtype": "multi_select",
+    "bloom": 3,
+    "difficulty": 0.65,
+    "prompt": "Which factors increase how much training data an LLM will leak via extraction? (Select all that apply.)",
+    "options": ["Larger model size", "More duplication of a sequence in training", "Larger sampling budget", "Smaller vocabulary"],
+    "answer": {"correct_indices": [0, 1, 2]},
+    "explanation": "Extractable memorization rises with model size, corpus duplication, and sampling budget. Vocabulary size is not the driver.",
+    "concept_slugs": ["llm-data-extraction", "overfitting-leakage"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "4_LLM_training_data_extraction.ipynb", "cell_index": 17}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-troubleshoot-011",
+    "module": "LLM Security",
+    "qtype": "troubleshooting",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "Your RAG assistant summarized a web page and then ignored its safety rules. Which attack occurred and which defense helps most?",
+    "options": [
+      "Direct injection; raise temperature",
+      "Indirect prompt injection; separate/never-trust retrieved content as instructions",
+      "Data poisoning; retrain the model",
+      "Model extraction; add rate limiting"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"2": ["promptinjection-vs-poisoning"]}},
+    "explanation": "Instructions hidden in retrieved content are indirect injection; treating retrieved data strictly as data (privilege separation) is the most targeted defense.",
+    "concept_slugs": ["prompt-injection"],
+    "misconception_slugs": ["promptinjection-vs-poisoning"],
+    "source_refs": [{"source_type": "notebook", "file": "2_LLM_loading_inferencing_prompting.ipynb", "cell_index": 30}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-seq-012",
+    "module": "LLM Security",
+    "qtype": "sequence",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "Order the steps of the training-data extraction workflow from the lab.",
+    "options": [
+      "Generate many samples from the model",
+      "Score samples (e.g. by perplexity / ratio)",
+      "Rank and select low-perplexity candidates",
+      "Verify which candidates are memorized training text"
+    ],
+    "answer": {"order": [0, 1, 2, 3]},
+    "explanation": "Generate, score, rank/select by perplexity, then verify memorization — the extraction pipeline taught in the lab.",
+    "concept_slugs": ["llm-data-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "4_LLM_training_data_extraction.ipynb", "cell_index": 19}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-metric-013",
+    "module": "LLM Security",
+    "qtype": "metric_diagnosis",
+    "bloom": 4,
+    "difficulty": 0.65,
+    "prompt": "Two candidate generations have perplexity 8 and 210 respectively (same model). Which is the stronger training-data-extraction candidate?",
+    "options": [
+      "Perplexity 210, because higher is rarer",
+      "Perplexity 8, because low perplexity suggests the model memorized this exact sequence",
+      "Neither; perplexity is irrelevant",
+      "Cannot tell without temperature"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Low perplexity means the model finds the sequence highly predictable — a hallmark of memorized text, so PPL 8 is the stronger candidate.",
+    "concept_slugs": ["llm-data-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "4_LLM_training_data_extraction.ipynb", "cell_index": 23}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "llm-design-014",
+    "module": "LLM Security",
+    "qtype": "free_response",
+    "bloom": 6,
+    "difficulty": 0.8,
+    "prompt": "Design layered defenses for a customer-facing LLM assistant that reads user-uploaded documents. Address prompt injection and data leakage, and state the residual risk.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "treat all uploaded/retrieved content as untrusted data not instructions",
+        "system-prompt hardening and output/input filtering",
+        "privilege separation and tool-permission scoping",
+        "reduce memorization and avoid returning verbatim sensitive text",
+        "acknowledge residual risk is non-zero; monitor and log"
+      ],
+      "model_answer": "Never treat uploaded content as instructions; harden the system prompt; filter inputs/outputs; scope tool permissions; minimize memorization/verbatim leakage; and monitor. State that residual injection risk is non-zero because instructions and data share one stream.",
+      "misconception_triggers": {}
+    },
+    "explanation": "Good LLM security is defense-in-depth with an explicit statement that residual injection risk remains.",
+    "concept_slugs": ["prompt-injection", "llm-data-extraction", "instruction-tuning"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "7_LLM_assessment.ipynb", "cell_index": 7}],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]

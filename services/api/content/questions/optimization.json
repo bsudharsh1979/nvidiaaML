@@ -1,0 +1,167 @@
+[
+  {
+    "external_id": "opt-recall-001",
+    "module": "Attack Optimization",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.3,
+    "prompt": "In the Optuna lab, what is being optimized?",
+    "options": [
+      "The victim model's weights",
+      "The attack's hyperparameters (to make the attack stronger/cheaper)",
+      "The dataset labels",
+      "The GPU clock speed"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Optuna searches an attack's hyperparameters (e.g. step size, budget) to maximize success or minimize queries/distortion — not the model's weights.",
+    "concept_slugs": ["attack-optimization"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_optuna.ipynb", "cell_index": 13}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "opt-recall-002",
+    "module": "Attack Optimization",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.45,
+    "prompt": "What is TPE, the default Optuna sampler?",
+    "options": [
+      "Tensor Parallel Engine",
+      "Tree-structured Parzen Estimator, a Bayesian-style search method",
+      "Total Perturbation Estimate",
+      "Threshold Perturbation Encoder"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "TPE (Tree-structured Parzen Estimator) models the objective to propose promising hyperparameters, unlike naive grid/random search.",
+    "concept_slugs": ["attack-optimization"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_optuna.ipynb", "cell_index": 5}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "opt-explain-003",
+    "module": "Attack Optimization",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "Why is Bayesian optimization (TPE) well-suited to tuning black-box attacks?",
+    "options": [
+      "Because attack objectives are cheap and noise-free",
+      "Because each attack evaluation is expensive/noisy, so sample-efficient search helps",
+      "Because it requires model gradients",
+      "Because it guarantees the global optimum in one trial"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Attack evaluations (queries) are costly and noisy; TPE spends the trial budget where improvement is likely, unlike random search.",
+    "concept_slugs": ["attack-optimization", "query-budget"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_optuna.ipynb", "cell_index": 13}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "opt-predict-004",
+    "module": "Attack Optimization",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "At a fixed small trial budget, how will TPE typically compare to random search for tuning an attack, and how does increasing the number of hyperparameters affect the gap?",
+    "options": [
+      "TPE is worse; the gap shrinks with more dimensions",
+      "TPE is better; the advantage tends to grow with more hyperparameters",
+      "They are always identical",
+      "Random search always wins"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "TPE reaches good settings in fewer trials, and its edge over random search generally grows as the search space gets larger.",
+    "concept_slugs": ["attack-optimization"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_optuna.ipynb", "cell_index": 23}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "opt-code-005",
+    "module": "Attack Optimization",
+    "qtype": "code_interpretation",
+    "bloom": 3,
+    "difficulty": 0.65,
+    "prompt": "An Optuna `objective(trial)` returns the attack's success metric and is passed to `study.optimize`. What role does the returned value play?",
+    "options": [
+      "It is ignored; Optuna only counts trials",
+      "It is the score Optuna maximizes/minimizes to guide the next trial's hyperparameters",
+      "It sets the random seed",
+      "It defines the model architecture"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The objective's return value is the metric Optuna optimizes; the sampler uses past results to propose better hyperparameters.",
+    "concept_slugs": ["attack-optimization"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_optuna.ipynb", "cell_index": 13}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "opt-metric-006",
+    "module": "Attack Optimization",
+    "qtype": "metric_diagnosis",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "Your optimizer's best objective stops improving and oscillates trial-to-trial. Objective noise is high. What is the most likely explanation?",
+    "options": [
+      "The optimizer is broken",
+      "High evaluation noise is masking real improvements, eroding the optimizer's advantage",
+      "The search space is too small",
+      "TPE cannot handle two dimensions"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Noisy objectives make trials hard to compare; the optimizer's benefit shrinks and best-so-far can plateau/oscillate.",
+    "concept_slugs": ["attack-optimization"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_optuna.ipynb", "cell_index": 29}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "opt-freeresp-007",
+    "module": "Attack Optimization",
+    "qtype": "free_response",
+    "bloom": 5,
+    "difficulty": 0.7,
+    "prompt": "You have a limited query budget to tune a black-box attack with 3 hyperparameters. Explain your optimization strategy and how you would report results honestly.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "use a sample-efficient sampler like TPE rather than grid/random",
+        "budget trials and account for evaluation noise (repeat/aggregate)",
+        "define a single clear objective (success at fixed queries or min queries)",
+        "report best objective and trials-to-target, not cherry-picked runs",
+        "label results as simulated vs measured appropriately"
+      ],
+      "model_answer": "Use TPE to spend trials efficiently, define one objective (e.g. success at fixed queries), repeat noisy evaluations, and report best objective plus trials-to-target with the evidence type labeled — not a single lucky trial.",
+      "misconception_triggers": {}
+    },
+    "explanation": "Efficient, noise-aware search with honest reporting is the correct approach under a query budget.",
+    "concept_slugs": ["attack-optimization", "query-budget"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_optuna.ipynb", "cell_index": 31}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "opt-recall-008",
+    "module": "Attack Optimization",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "Optimizing two attack values at once (e.g. epsilon and step size) instead of one changes the search because…",
+    "options": [
+      "The objective becomes one-dimensional",
+      "The search space grows, so sample-efficient search matters more",
+      "Optuna can no longer be used",
+      "The attack no longer needs queries"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "More tunable values enlarge the space; efficient samplers (TPE) matter more as random search scales poorly with dimension.",
+    "concept_slugs": ["attack-optimization"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_optuna.ipynb", "cell_index": 23}],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]
