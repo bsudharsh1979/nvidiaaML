@@ -1,0 +1,55 @@
+# One command to run the whole platform locally: `docker compose up --build`
+# The core learning experience needs NO API keys. Add them in a .env file to enable
+# OpenAI/NIM tutoring, ElevenLabs/Sarvam voice, or Perplexity research.
+
+services:
+  db:
+    # pgvector image so the extension is available for production vector search.
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: academy
+      POSTGRES_PASSWORD: academy
+      POSTGRES_DB: academy
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.api
+    environment:
+      DATABASE_URL: postgresql+psycopg://academy:academy@db:5432/academy
+      TUTOR_ENGINE: ${TUTOR_ENGINE:-offline}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      NIM_BASE_URL: ${NIM_BASE_URL:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:-}
+      CORS_ORIGINS: http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.web
+    environment:
+      API_PROXY_URL: http://api:8000
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:
