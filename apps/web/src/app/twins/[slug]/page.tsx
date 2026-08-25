@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { use } from "react";
 import { api } from "@/lib/api";
 import type { Twin } from "@/lib/types";
 import { PageHeader, Loading, ErrorBox, useApiData } from "@/components/ui";
 import { TwinRunner } from "@/components/TwinRunner";
 
-export default function TwinPage({ params }: { params: { slug: string } }) {
-  const slug = params.slug;
+export default function TwinPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
   const { data, error, loading } = useApiData<Twin>(() => api.get(`/twins/${slug}`), [slug]);
   if (loading) return <Loading what="twin" />;
   if (error) return <ErrorBox error={error} />;

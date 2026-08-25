@@ -44,8 +44,9 @@ services:
     build:
       context: .
       dockerfile: deploy/docker/Dockerfile.web
-    environment:
-      API_PROXY_URL: http://api:8000
+      args:
+        # Next bakes the /api rewrite target at build time.
+        API_PROXY_URL: http://api:8000
     depends_on:
       - api
     ports:

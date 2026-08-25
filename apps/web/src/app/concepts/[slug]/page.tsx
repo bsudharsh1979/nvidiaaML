@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import type { Provenance } from "@/lib/types";
@@ -23,8 +23,8 @@ interface ConceptDetail {
   mastery: { mastery: number; confidence: number; best_bloom: number };
 }
 
-export default function ConceptDetailPage({ params }: { params: { slug: string } }) {
-  const slug = params.slug;
+export default function ConceptDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
   const { data, error, loading } = useApiData<ConceptDetail>(() => api.get(`/concepts/${slug}`), [slug]);
   const [depth, setDepth] = useState<"school" | "engineer" | "research">("engineer");
 

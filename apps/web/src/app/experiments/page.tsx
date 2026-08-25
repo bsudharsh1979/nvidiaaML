@@ -96,7 +96,11 @@ export default function ExperimentsPage() {
           ) : (
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
-                <select className="input" value={selA ?? ""} onChange={(e) => setSelA(Number(e.target.value))}>
+                <select
+                  className="input"
+                  value={selA ?? ""}
+                  onChange={(e) => setSelA(e.target.value ? Number(e.target.value) : null)}
+                >
                   <option value="">Run A</option>
                   {list.data!.experiments.map((e) => (
                     <option key={e.id} value={e.id}>
@@ -104,7 +108,11 @@ export default function ExperimentsPage() {
                     </option>
                   ))}
                 </select>
-                <select className="input" value={selB ?? ""} onChange={(e) => setSelB(Number(e.target.value))}>
+                <select
+                  className="input"
+                  value={selB ?? ""}
+                  onChange={(e) => setSelB(e.target.value ? Number(e.target.value) : null)}
+                >
                   <option value="">Run B</option>
                   {list.data!.experiments.map((e) => (
                     <option key={e.id} value={e.id}>

@@ -21,7 +21,7 @@ export default function ConceptsPage() {
   const [view, setView] = useState<"map" | "list">("map");
 
   if (graph.loading || list.loading) return <Loading what="concept graph" />;
-  if (graph.error) return <ErrorBox error={graph.error} />;
+  if (graph.error || list.error) return <ErrorBox error={graph.error || list.error || "failed to load"} />;
 
   return (
     <div>

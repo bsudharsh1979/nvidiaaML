@@ -58,6 +58,13 @@ export function QuestionPlayer({ question, onAnswered }: { question: Question; o
 
   const answered = !!result;
 
+  const canSubmit = (() => {
+    if (CHOICE_TYPES.includes(question.qtype)) return choice !== null;
+    if (MULTI_TYPES.includes(question.qtype)) return choices.length > 0;
+    if (question.qtype === "sequence") return true;
+    return text.trim().length > 0;
+  })();
+
   return (
     <div className="card">
       <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -144,7 +151,7 @@ export function QuestionPlayer({ question, onAnswered }: { question: Question; o
       </div>
 
       {!answered ? (
-        <button className="btn btn-primary mt-3" disabled={busy} onClick={submit}>
+        <button className="btn btn-primary mt-3" disabled={busy || !canSubmit} onClick={submit}>
           Submit
         </button>
       ) : (

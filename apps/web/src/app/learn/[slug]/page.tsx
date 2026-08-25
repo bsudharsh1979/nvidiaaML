@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { PageHeader, Loading, ErrorBox, useApiData } from "@/components/ui";
@@ -34,8 +34,8 @@ const KIND_LABEL: Record<string, string> = {
   practice: "Practice",
 };
 
-export default function LessonPage({ params }: { params: { slug: string } }) {
-  const slug = params.slug;
+export default function LessonPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
   const { data, error, loading } = useApiData<Lesson>(() => api.get(`/lessons/${slug}`), [slug]);
   const [step, setStep] = useState(0);
   const [prediction, setPrediction] = useState("");
