@@ -1,0 +1,11 @@
+# Optional extras. The app guards these imports; missing packages degrade gracefully.
+# Install with:  pip install -r requirements-optional.txt
+
+# Document ingestion (slides / PDFs) — only needed if you drop PDF/PPTX into course-materials.
+PyMuPDF==1.25.1        # PDF parsing (imported as `fitz`)
+python-pptx==1.0.2     # PowerPoint parsing
+
+# Observability
+langfuse==2.57.0
+opentelemetry-sdk==1.29.0
+opentelemetry-instrumentation-fastapi==0.50b0

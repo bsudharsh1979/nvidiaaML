@@ -1,0 +1,42 @@
+"""Database engine, session, and base model.
+
+Uses SQLAlchemy 2.0. Defaults to SQLite (file-backed, zero-config) but works unchanged on
+PostgreSQL by setting DATABASE_URL. Embeddings are stored as JSON so the same schema runs on
+both; on Postgres you may later migrate the column to `pgvector` (see docs/ARCHITECTURE.md).
+"""
+from __future__ import annotations
+
+from collections.abc import Generator
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+from .config import settings
+
+connect_args = {"check_same_thread": False} if settings.is_sqlite else {}
+engine = create_engine(
+    settings.database_url,
+    connect_args=connect_args,
+    pool_pre_ping=True,
+    future=True,
+)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+def get_db() -> Generator[Session, None, None]:
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def init_db() -> None:
+    """Create all tables. Alembic is available for real migrations; this keeps the demo simple."""
+    from . import models  # noqa: F401  (register models on Base.metadata)
+
+    Base.metadata.create_all(bind=engine)
