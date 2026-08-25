@@ -15,6 +15,17 @@ from sqlalchemy.orm import Session
 from ..models import SourceSpan
 from .embeddings import cosine, get_embedding_provider, tokenize
 
+# Common English words carry no topical signal; excluding them from the lexical query prevents
+# off-topic questions from matching course spans purely on stopwords (BM25 max-normalization
+# would otherwise inflate such matches).
+STOPWORDS = {
+    "the", "a", "an", "of", "to", "in", "on", "for", "and", "or", "is", "are", "was", "were",
+    "be", "been", "it", "its", "this", "that", "these", "those", "with", "as", "at", "by",
+    "from", "what", "which", "who", "how", "why", "when", "does", "do", "did", "can", "could",
+    "would", "should", "i", "you", "we", "they", "he", "she", "them", "my", "your", "our",
+    "about", "into", "than", "then", "there", "here", "have", "has", "had", "will", "not",
+}
+
 
 @dataclass
 class SearchHit:
@@ -37,7 +48,7 @@ def _bm25_lite(query_tokens: list[str], spans: list[SourceSpan]) -> dict[int, fl
             df[t] += 1
     n = len(docs)
     scores: dict[int, float] = {}
-    q = set(query_tokens)
+    q = set(query_tokens) - STOPWORDS
     for sid, toks in docs.items():
         tf = Counter(toks)
         dl = len(toks) or 1

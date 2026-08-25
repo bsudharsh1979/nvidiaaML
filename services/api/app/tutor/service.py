@@ -44,8 +44,11 @@ def detect_concepts(db: Session, text: str, limit: int = 3) -> list[Concept]:
             elif at and (at & tokens):
                 alias_hit = max(alias_hit, len(at & tokens) / len(at))
         sem = (cosine(q_vec, c.embedding) + 1) / 2 if c.embedding else 0.0
-        score = 0.7 * alias_hit + 0.3 * sem
-        if score > 0.15:
+        score = 0.75 * alias_hit + 0.25 * sem
+        # Concept detection is alias-driven. The offline hashing embedding is not semantically
+        # meaningful enough to detect concepts on its own (it produces noise on off-topic text),
+        # so we require a real alias/keyword overlap. Span retrieval handles fuzzy matching.
+        if alias_hit >= 0.34:
             scored.append((score, c))
     scored.sort(key=lambda x: x[0], reverse=True)
     return [c for _, c in scored[:limit]]
@@ -65,17 +68,23 @@ def compose_grounded_answer(
     question: str,
 ) -> tuple[str, list[dict], str]:
     """Compose a deterministic, source-grounded answer. Returns (text, citations, evidence_type)."""
+    # Only treat sufficiently-relevant hits as course support. The retriever always returns a
+    # top-k, and the offline embedding inflates semantic similarity on off-topic text, so we
+    # require a real lexical signal (shared content words) — off-topic questions have ~none.
+    strong_hits = [h for h in hits if h.lexical >= 0.12 and h.score >= 0.35]
+
     citations: list[dict] = []
-    for h in hits[:4]:
+    for h in strong_hits[:4]:
         citations.append({**h.span.provenance(), "score": round(h.score, 3)})
 
-    if not concepts and not hits and not research_snippets:
+    if not concepts and not strong_hits and not research_snippets:
         return (
             "This is not established by the supplied course material. Try naming a specific "
             "concept (e.g. Carlini & Wagner, HopSkipJump, membership inference), or switch to "
             "Research Mode to allow external sources.",
             [], "COURSE_SOURCE",
         )
+    hits = strong_hits
 
     parts: list[str] = []
     if concepts:

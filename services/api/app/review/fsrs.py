@@ -26,6 +26,13 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _aware(dt: datetime | None) -> datetime | None:
+    """Coerce a possibly-naive datetime (e.g. reloaded from SQLite) to UTC-aware."""
+    if dt is None:
+        return None
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+
 def _init_difficulty(grade: int) -> float:
     d = W[4] - (grade - 3) * W[5]
     return min(max(d, 1.0), 10.0)
@@ -75,7 +82,7 @@ def review(item: ReviewItem, grade: int, now: datetime | None = None) -> ReviewI
         item.stability = _init_stability(grade)
         item.difficulty = _init_difficulty(grade)
     else:
-        elapsed = (now - (item.last_review or now)).total_seconds() / 86400.0
+        elapsed = (now - (_aware(item.last_review) or now)).total_seconds() / 86400.0
         r = _retrievability(elapsed, item.stability)
         item.difficulty = min(max(item.difficulty - W[6] * (grade - 3), 1.0), 10.0)
         item.stability = _next_stability(item.stability, item.difficulty, grade, r)
