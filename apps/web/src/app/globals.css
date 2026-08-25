@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface: 255 255 255;
+  --surface-soft: 246 247 249;
+  --border: 226 230 236;
+  --ink: 17 22 31;
+  --ink-soft: 90 100 115;
+  --brand: 88 101 242;
+  --brand-soft: 224 227 255;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.dark {
+  --surface: 13 17 23;
+  --surface-soft: 22 27 34;
+  --border: 39 45 54;
+  --ink: 230 237 243;
+  --ink-soft: 139 148 158;
+  --brand: 124 134 255;
+  --brand-soft: 30 36 66;
+}
+
+html, body {
+  padding: 0;
+  margin: 0;
+  background: rgb(var(--surface));
+  color: rgb(var(--ink));
+}
+
+* { box-sizing: border-box; }
+
+.card {
+  @apply rounded-xl border border-surface-border bg-surface-soft p-4;
+}
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm font-medium transition hover:border-brand hover:text-brand disabled:opacity-50;
+}
+.btn-primary {
+  @apply border-transparent bg-brand text-white hover:bg-brand hover:text-white hover:opacity-90;
+}
+.chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-surface-border px-2 py-0.5 text-xs;
+}
+.input {
+  @apply w-full rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand;
+}
+.label { @apply text-xs font-medium text-ink-soft; }
+
+/* Simple scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--border)); border-radius: 6px; }
