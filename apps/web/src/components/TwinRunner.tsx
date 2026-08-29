@@ -33,7 +33,7 @@ export function TwinRunner({ twin }: { twin: Twin }) {
 
   async function run() {
     const res = await api.post<{ outputs: Outputs; notes: string[]; evidence_type: string }>(
-      `/twins/${twin.slug}/simulate`,
+      `/twins/${twin.slug}/run`,
       { inputs, save: true }
     );
     setOutputs(res.outputs);
@@ -147,7 +147,8 @@ export function TwinRunner({ twin }: { twin: Twin }) {
           <div className="card border-brand/40">
             <div className="text-sm font-semibold">Predict first</div>
             <p className="mt-1 text-xs text-ink-soft">
-              Before running, jot what you expect to happen. Active learning beats passively watching.
+              {twin.predict_prompt ||
+                "Before running, jot what you expect to happen. Active learning beats passively watching."}
             </p>
             <textarea
               className="input mt-2"

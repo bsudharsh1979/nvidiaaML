@@ -45,6 +45,7 @@ export interface Twin {
   metrics: TwinMetric[];
   presets: { name: string; description: string; inputs: Record<string, unknown> }[];
   teaching_notes: string;
+  predict_prompt?: string;
   concept_slugs: string[];
 }
 

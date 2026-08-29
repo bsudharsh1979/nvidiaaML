@@ -10,15 +10,15 @@ import { QuestionPlayer } from "@/components/QuestionPlayer";
 function PracticeInner() {
   const sp = useSearchParams();
   const concept = sp.get("concept") || undefined;
-  const module = sp.get("module") || undefined;
+  const moduleSlug = sp.get("module") || undefined;
   const qs = new URLSearchParams();
   if (concept) qs.set("concept", concept);
-  if (module) qs.set("module", module);
+  if (moduleSlug) qs.set("module", moduleSlug);
   qs.set("limit", "8");
 
   const { data, error, loading } = useApiData<{ questions: Question[]; count: number }>(
     () => api.get(`/questions/practice?${qs.toString()}`),
-    [concept, module]
+    [concept, moduleSlug]
   );
   const [idx, setIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);

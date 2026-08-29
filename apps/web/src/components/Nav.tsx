@@ -12,6 +12,7 @@ const NAV = [
   { href: "/concepts", label: "Concept Map", icon: "⬡" },
   { href: "/notebooks", label: "Notebooks", icon: "❏" },
   { href: "/twins", label: "Digital Twins", icon: "◉" },
+  { href: "/risks", label: "Risks", icon: "⚠" },
   { href: "/experiments", label: "Experiments", icon: "⚗" },
   { href: "/practice", label: "Practice", icon: "✎" },
   { href: "/review", label: "Review", icon: "↻" },

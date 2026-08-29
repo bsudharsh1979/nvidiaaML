@@ -1,7 +1,13 @@
 // Tiny API client. Uses the Next.js /api rewrite proxy to the FastAPI backend, and sends a
 // stable X-Learner header so the demo works without auth (multiple named learners supported).
+// When NEXT_PUBLIC_API_BASE is set (Modal), requests go straight to the API origin.
 
 const LEARNER_KEY = "ata-learner";
+
+function apiRoot(): string {
+  const base = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/$/, "");
+  return `${base}/api`;
+}
 
 export function getLearner(): string {
   if (typeof window === "undefined") return "demo";
@@ -13,7 +19,7 @@ export function setLearner(handle: string) {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${apiRoot()}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -39,4 +45,17 @@ export const api = {
   get: <T,>(path: string) => request<T>(path),
   post: <T,>(path: string, body?: unknown) =>
     request<T>(path, { method: "POST", body: JSON.stringify(body ?? {}) }),
+  tts: async (text: string, provider = "auto"): Promise<Blob | null> => {
+    const res = await fetch(`${apiRoot()}/voice/tts`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Learner": getLearner(),
+      },
+      body: JSON.stringify({ text, provider, clip: false }),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return res.blob();
+  },
 };

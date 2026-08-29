@@ -15,6 +15,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Nav />
           <main className="h-screen flex-1 overflow-y-auto">
             <div className="mx-auto max-w-6xl p-6">{children}</div>
+            <p className="px-6 pb-6 text-[11px] text-ink-soft">
+              Not affiliated with or endorsed by NVIDIA. Course notebooks in{" "}
+              <code>course-materials/</code> are bring-your-own NVIDIA DLI content (personal-use
+              license). App explanations are original teaching text.
+            </p>
           </main>
         </div>
       </body>

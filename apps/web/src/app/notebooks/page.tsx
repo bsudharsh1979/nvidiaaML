@@ -5,12 +5,22 @@ import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { PageHeader, Loading, ErrorBox, useApiData } from "@/components/ui";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { WalkthroughPlayer } from "@/components/WalkthroughPlayer";
 
-interface SourceList {
-  modules: Record<string, { id: number; filename: string; title: string; source_type: string; cell_count: number }[]>;
+interface NotebookList {
+  notebooks: { id: string; filename: string; title: string; module: string; cell_count: number }[];
   total: number;
 }
+interface Insights {
+  plain: string;
+  why: string;
+  business: string;
+  should: string;
+  verify: string;
+  failure: string;
+}
 interface Cell {
+  id: string;
   cell_index: number;
   cell_type: string;
   section: string;
@@ -18,37 +28,48 @@ interface Cell {
   outputs: { type: string; text: string }[];
   has_stored_output: boolean;
   signals: Record<string, unknown>;
+  insights: Insights;
+  never_execute: boolean;
+  never_execute_banner: string | null;
 }
 interface Artifact {
-  id: number;
+  id: string;
   filename: string;
   title: string;
   module: string;
+  business_impact?: string;
   cells: Cell[];
 }
 
-const TABS = ["Code", "Plain English", "Line by line", "Why this exists", "What should happen", "How to verify", "Common failure"];
+const CODE_TABS = [
+  { id: "code", label: "Code" },
+  { id: "plain", label: "Plain" },
+  { id: "why", label: "Why" },
+  { id: "business", label: "Business impact" },
+  { id: "should", label: "What should happen" },
+  { id: "verify", label: "How to verify" },
+  { id: "failure", label: "Common failure" },
+] as const;
 
 function NotebooksInner() {
   const sp = useSearchParams();
   const fileParam = sp.get("file");
   const cellParam = sp.get("cell");
-  const { data, error, loading } = useApiData<SourceList>(() => api.get("/sources"));
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const walkParam = sp.get("walkthrough");
+  const { data, error, loading } = useApiData<NotebookList>(() => api.get("/notebooks"));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [walkOpen, setWalkOpen] = useState(walkParam === "1");
+  const [range, setRange] = useState<{ start: number | null; end: number | null }>({ start: null, end: null });
 
-  const notebooks = useMemo(() => {
-    if (!data) return [];
-    return Object.values(data.modules)
-      .flat()
-      .filter((a) => a.source_type === "notebook");
-  }, [data]);
+  const notebooks = useMemo(() => data?.notebooks || [], [data]);
 
   useEffect(() => {
     if (fileParam && notebooks.length) {
-      const match = notebooks.find((n) => n.filename === fileParam);
+      const match = notebooks.find((n) => n.filename === fileParam || n.id === fileParam);
       if (match) setSelectedId(match.id);
     } else if (notebooks.length && selectedId == null) {
-      setSelectedId(notebooks[0].id);
+      const flag = notebooks.find((n) => n.filename === "1_evasion-open-box.ipynb");
+      setSelectedId((flag || notebooks[0]).id);
     }
   }, [fileParam, notebooks, selectedId]);
 
@@ -59,7 +80,12 @@ function NotebooksInner() {
     <div>
       <PageHeader
         title="Notebook Studio"
-        subtitle="Every notebook, every cell — preserved verbatim and never executed. Explanations are generated on demand, grounded in the cell."
+        subtitle="Every notebook, every cell — preserved verbatim and never executed. Insight tabs and audio lectures are original teaching text, not NVIDIA's script."
+        right={
+          <button className="btn btn-primary" data-testid="open-walkthrough" onClick={() => setWalkOpen(true)}>
+            Audio lecture
+          </button>
+        }
       />
       <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
         <div className="card max-h-[75vh] space-y-1 overflow-y-auto">
@@ -75,20 +101,50 @@ function NotebooksInner() {
             </button>
           ))}
         </div>
-        {selectedId != null && <NotebookView id={selectedId} focusCell={cellParam ? Number(cellParam) : null} />}
+        {selectedId != null && (
+          <NotebookView
+            id={selectedId}
+            focusCell={cellParam ? Number(cellParam) : null}
+            range={range}
+            walkOpen={walkOpen}
+            onRange={setRange}
+            onCloseWalk={() => setWalkOpen(false)}
+          />
+        )}
       </div>
     </div>
   );
 }
 
-function NotebookView({ id, focusCell }: { id: number; focusCell: number | null }) {
-  const { data, error, loading } = useApiData<Artifact>(() => api.get(`/sources/artifact/${id}`), [id]);
+function NotebookView({
+  id,
+  focusCell,
+  range,
+  walkOpen,
+  onRange,
+  onCloseWalk,
+}: {
+  id: string;
+  focusCell: number | null;
+  range: { start: number | null; end: number | null };
+  walkOpen: boolean;
+  onRange: (r: { start: number | null; end: number | null }) => void;
+  onCloseWalk: () => void;
+}) {
+  const { data, error, loading } = useApiData<Artifact>(() => api.get(`/notebooks/${id}`), [id]);
   useEffect(() => {
     if (focusCell != null) {
       const el = document.getElementById(`cell-${focusCell}`);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [focusCell, data]);
+
+  useEffect(() => {
+    if (range.start != null) {
+      const el = document.getElementById(`cell-${range.start}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [range.start]);
 
   if (loading) return <Loading what="cells" />;
   if (error) return <ErrorBox error={error} />;
@@ -98,73 +154,69 @@ function NotebookView({ id, focusCell }: { id: number; focusCell: number | null 
     <div className="space-y-3">
       <div className="card">
         <h2 className="font-semibold">{data.filename}</h2>
-        <p className="text-xs text-ink-soft">{data.module} · {data.cells.length} cells</p>
+        <p className="text-xs text-ink-soft">
+          {data.module} · {data.cells.length} cells · id {data.id.slice(0, 10)}…
+        </p>
+        {data.business_impact && <p className="mt-2 text-sm">{data.business_impact}</p>}
       </div>
-      {data.cells.map((c) => (
-        <CellView key={c.cell_index} file={data.filename} cell={c} highlight={focusCell === c.cell_index} />
-      ))}
+      {data.cells.map((c) => {
+        const narrating =
+          range.start != null && range.end != null && c.cell_index >= range.start && c.cell_index <= range.end;
+        return (
+          <CellView
+            key={c.cell_index}
+            cell={c}
+            highlight={focusCell === c.cell_index || narrating}
+            narrating={narrating}
+          />
+        );
+      })}
+      {walkOpen && (
+        <WalkthroughPlayer
+          notebookId={id}
+          onRange={(start, end) => onRange({ start, end })}
+          onClose={onCloseWalk}
+        />
+      )}
     </div>
   );
 }
 
-function CellView({ file, cell, highlight }: { file: string; cell: Cell; highlight: boolean }) {
-  const [tab, setTab] = useState(cell.cell_type === "code" ? "Code" : "Plain English");
-  const [gen, setGen] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
-
-  const sensitive = (cell.signals?.contains_sensitive_commands as string[] | undefined) || [];
-
-  async function loadTab(t: string) {
-    setTab(t);
-    if (t === "Code" || gen[t]) return;
-    setBusy(true);
-    const prompts: Record<string, string> = {
-      "Plain English": "Explain in plain English what this notebook cell does",
-      "Line by line": "Explain this notebook cell line by line",
-      "Why this exists": "Why does this cell exist in the lab? What is its pedagogical purpose?",
-      "What should happen": "What should happen when this cell runs (expected result)?",
-      "How to verify": "How would a learner verify this cell worked correctly?",
-      "Common failure": "What are common failures or mistakes with this cell and how to fix them?",
-    };
-    try {
-      const r = await api.post<{ answer: string }>("/tutor/ask", {
-        question: `${prompts[t]}. Cell from ${file}:\n\n${cell.source.slice(0, 1500)}`,
-        mode: "course",
-        depth: "engineer",
-      });
-      setGen((g) => ({ ...g, [t]: r.answer }));
-    } catch (e) {
-      setGen((g) => ({ ...g, [t]: `Could not generate: ${(e as Error).message}` }));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const tabs = cell.cell_type === "code" ? TABS : ["Plain English", "Why this exists"];
+function CellView({ cell, highlight, narrating }: { cell: Cell; highlight: boolean; narrating: boolean }) {
+  const [tab, setTab] = useState(cell.cell_type === "code" ? "code" : "plain");
+  const tabs = cell.cell_type === "code" ? CODE_TABS : CODE_TABS.filter((t) => t.id !== "code");
 
   return (
-    <div id={`cell-${cell.cell_index}`} className={`card ${highlight ? "ring-2 ring-brand" : ""}`}>
+    <div
+      id={`cell-${cell.cell_index}`}
+      className={`card ${highlight ? "ring-2 ring-brand" : ""} ${narrating ? "bg-brand/5" : ""}`}
+    >
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <span className="chip">[{cell.cell_index}] {cell.cell_type}</span>
+        <span className="chip">
+          [{cell.cell_index}] {cell.cell_type}
+        </span>
         {cell.section && <span className="chip">{cell.section}</span>}
-        {sensitive.length > 0 && <span className="chip border-rose-500/50 text-rose-500">⚠ not executed: {sensitive.join(", ")}</span>}
+        {narrating && <span className="chip border-brand text-brand">narrating this stage</span>}
+        {cell.never_execute && (
+          <span className="chip border-rose-500/50 text-rose-500">{cell.never_execute_banner || "never_execute"}</span>
+        )}
       </div>
 
       <div className="mb-2 flex flex-wrap gap-1">
         {tabs.map((t) => (
-          <button key={t} className={`chip ${tab === t ? "border-brand text-brand" : ""}`} onClick={() => loadTab(t)}>
-            {t}
+          <button key={t.id} className={`chip ${tab === t.id ? "border-brand text-brand" : ""}`} onClick={() => setTab(t.id)}>
+            {t.label}
           </button>
         ))}
       </div>
 
-      {tab === "Code" ? (
+      {tab === "code" ? (
         <pre className="overflow-x-auto rounded-lg bg-surface p-3 font-mono text-xs">{cell.source}</pre>
-      ) : cell.cell_type !== "code" && tab === "Plain English" && !gen[tab] ? (
+      ) : tab === "plain" && cell.cell_type !== "code" ? (
         <div className="whitespace-pre-wrap text-sm">{cell.source}</div>
       ) : (
         <div className="whitespace-pre-wrap rounded-lg bg-surface p-3 text-sm">
-          {busy && !gen[tab] ? "Generating (grounded in this cell)…" : gen[tab] || "Click to generate."}
+          {cell.insights[tab as keyof Insights] || cell.source}
         </div>
       )}
 
@@ -179,6 +231,12 @@ function CellView({ file, cell, highlight }: { file: string; cell: Cell; highlig
               {o.text.slice(0, 1500)}
             </pre>
           ))}
+        </div>
+      )}
+      {cell.cell_type === "code" && (
+        <div className="mt-2 flex items-center gap-2 text-[11px] text-ink-soft">
+          <span>Expected behavior</span>
+          <EvidenceBadge type="EXPECTED_RESULT" />
         </div>
       )}
     </div>
