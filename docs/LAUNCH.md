@@ -8,7 +8,14 @@ CLI profile: whichever `modal` profile is already authenticated on this machine
 (typically `modal profile current`). App names: `adversarial-twin-academy-api`
 and `adversarial-twin-academy-web`.
 
+Auth: `modal token new`, or export `MODAL_TOKEN_ID` + `MODAL_TOKEN_SECRET`.
+
 Optional keys live in Modal secret `academy-env` (empty is fine — zero-key demo).
+Create it once if it does not exist:
+
+```bash
+modal secret create academy-env PLACEHOLDER=1
+```
 
 ## 1. API
 

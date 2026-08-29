@@ -48,10 +48,11 @@ image = (
         {
             "NEXT_PUBLIC_API_BASE": API_BASE,
             "NEXT_TELEMETRY_DISABLED": "1",
-            "NODE_ENV": "production",
         }
     )
-    .add_local_dir(str(REPO_ROOT / "apps/web"), "/app", ignore=_WEB_IGNORE)
+    # copy=True so npm ci / next build run against the tree. Do NOT set NODE_ENV=production
+    # here — npm ci would omit devDependencies (typescript, tailwind) and the build would fail.
+    .add_local_dir(str(REPO_ROOT / "apps/web"), "/app", ignore=_WEB_IGNORE, copy=True)
     .run_commands(
         "cd /app && npm ci",
         "cd /app && npm run build",
@@ -78,5 +79,6 @@ def web():
     env = os.environ.copy()
     env["PORT"] = "3000"
     env["HOSTNAME"] = "0.0.0.0"
+    env["NODE_ENV"] = "production"
     env["NEXT_PUBLIC_API_BASE"] = API_BASE
     subprocess.Popen(["node", "server.js"], env=env)

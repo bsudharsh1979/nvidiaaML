@@ -36,8 +36,9 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install_from_requirements(str(REPO_ROOT / "services/api/requirements.txt"))
     .pip_install("psycopg[binary]==3.2.3")
-    .add_local_dir(str(REPO_ROOT / "services"), "/root/services", ignore=_SERVICES_IGNORE)
-    .add_local_dir(str(REPO_ROOT / "course-materials"), "/course-materials")
+    # copy=True is required so subsequent run_commands (pip install twin-engine) see the tree.
+    .add_local_dir(str(REPO_ROOT / "services"), "/root/services", ignore=_SERVICES_IGNORE, copy=True)
+    .add_local_dir(str(REPO_ROOT / "course-materials"), "/course-materials", copy=True)
     .run_commands("pip install /root/services/twin-engine")
 )
 

@@ -15,10 +15,20 @@ docker compose up --build # Postgres(pgvector) + API + web
 Root directory `apps/web`, set `API_PROXY_URL` to your API URL. See
 [`deploy/vercel/README.md`](../deploy/vercel/README.md).
 
-## API / burst compute → Modal
-`modal deploy deploy/modal/app.py` serves the FastAPI app as an ASGI endpoint and ships the course
-materials + content. Set `DATABASE_URL` and any provider keys as Modal Secrets. The app is **not**
-locked to Modal — plain Docker/uvicorn is equivalent.
+## API + web → Modal
+
+Two apps. Full commands: [`docs/LAUNCH.md`](LAUNCH.md).
+
+```bash
+modal secret create academy-env PLACEHOLDER=1   # once; empty is fine
+MODAL_MIN_CONTAINERS=1 modal deploy deploy/modal/modal_app.py
+NEXT_PUBLIC_API_BASE=<api URL> MODAL_MIN_CONTAINERS=1 modal deploy deploy/modal/modal_web.py
+```
+
+After live verify, redeploy with `MODAL_MIN_CONTAINERS=0` so idle containers scale to zero.
+
+The legacy file `deploy/modal/app.py` exits and points here. Set `DATABASE_URL` and any provider
+keys on secret `academy-env`. While SQLite is the store, `MODAL_MAX_CONTAINERS` defaults to 1.
 
 ## NVIDIA runtime (NIM / NVCF / Omniverse)
 Kept separate under [`deploy/nvidia/`](../deploy/nvidia/README.md). Point the API at a NIM endpoint
