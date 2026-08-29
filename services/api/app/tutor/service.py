@@ -27,27 +27,32 @@ DEPTH_FIELD = {
 }
 
 
+STOP = {
+    "the", "a", "an", "of", "and", "or", "to", "in", "on", "for", "is", "it",
+    "this", "that", "with", "from", "by", "as", "be", "at", "are", "was", "were",
+}
+
+
 def detect_concepts(db: Session, text: str, limit: int = 3) -> list[Concept]:
     concepts = list(db.scalars(select(Concept)))
     if not concepts:
         return []
-    tokens = set(tokenize(text))
+    tokens = {t for t in tokenize(text) if t not in STOP and len(t) > 2}
     scored: list[tuple[float, Concept]] = []
     provider = get_embedding_provider()
     q_vec = provider.embed(text)
     for c in concepts:
         alias_hit = 0.0
         for alias in [c.name, *(c.aliases or [])]:
-            at = set(tokenize(alias))
-            if at and at <= tokens:
+            at = {t for t in tokenize(alias) if t not in STOP and len(t) > 2}
+            if not at:
+                continue
+            if at <= tokens:
                 alias_hit = max(alias_hit, 1.0)
-            elif at and (at & tokens):
+            elif at & tokens:
                 alias_hit = max(alias_hit, len(at & tokens) / len(at))
         sem = (cosine(q_vec, c.embedding) + 1) / 2 if c.embedding else 0.0
         score = 0.75 * alias_hit + 0.25 * sem
-        # Concept detection is alias-driven. The offline hashing embedding is not semantically
-        # meaningful enough to detect concepts on its own (it produces noise on off-topic text),
-        # so we require a real alias/keyword overlap. Span retrieval handles fuzzy matching.
         if alias_hit >= 0.34:
             scored.append((score, c))
     scored.sort(key=lambda x: x[0], reverse=True)

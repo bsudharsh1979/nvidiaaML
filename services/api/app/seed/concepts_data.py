@@ -461,3 +461,8 @@ EDGES: list[tuple[str, str, str, str]] = [
     ("explainability-alibi", "DIAGNOSED_BY", "adversarial-ml", ""),
     ("decision-boundary", "PART_OF", "adversarial-ml", ""),
 ]
+
+from .concepts_extra import EXTRA_CONCEPTS, EXTRA_EDGES
+
+CONCEPTS.extend(EXTRA_CONCEPTS)
+EDGES.extend(EXTRA_EDGES)

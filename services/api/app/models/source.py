@@ -33,7 +33,7 @@ class SourceArtifact(Base):
 
     __tablename__ = "source_artifacts"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), index=True)
     source_type: Mapped[str] = mapped_column(String(32), index=True)
     filename: Mapped[str] = mapped_column(String(256), index=True)
@@ -61,8 +61,8 @@ class NotebookCell(Base):
 
     __tablename__ = "notebook_cells"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    artifact_id: Mapped[int] = mapped_column(
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    artifact_id: Mapped[str] = mapped_column(
         ForeignKey("source_artifacts.id", ondelete="CASCADE"), index=True
     )
     cell_index: Mapped[int] = mapped_column(Integer, index=True)
@@ -74,6 +74,7 @@ class NotebookCell(Base):
     section: Mapped[str] = mapped_column(String(256), default="")
     # Extracted signals: shell commands, yaml/json, k8s manifests, headings, references.
     signals: Mapped[dict] = mapped_column(JSON, default=dict)
+    insights: Mapped[dict] = mapped_column(JSON, default=dict)
 
     artifact: Mapped["SourceArtifact"] = relationship(back_populates="cells")
 
@@ -86,8 +87,8 @@ class SourceSpan(Base):
 
     __tablename__ = "source_spans"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    artifact_id: Mapped[int] = mapped_column(
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    artifact_id: Mapped[str] = mapped_column(
         ForeignKey("source_artifacts.id", ondelete="CASCADE"), index=True
     )
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), index=True)

@@ -15,6 +15,7 @@ from ..db import get_db
 from ..deps import get_or_create_user
 from ..models import DigitalTwin, LearnerPrediction, TwinRun, User
 from ..twins.engine import simulate, sweep
+from twin_engine.catalog import PREDICT_PROMPTS, suggested_scenarios
 
 router = APIRouter(prefix="/twins", tags=["twins"])
 
@@ -53,7 +54,10 @@ def get_twin(slug: str, db: Session = Depends(get_db)) -> dict:
     return {
         "slug": t.slug, "title": t.title, "subtitle": t.subtitle, "family": t.family,
         "description": t.description, "controls": t.controls, "metrics": t.metrics,
-        "presets": t.presets, "teaching_notes": t.teaching_notes,
+        "presets": t.presets or suggested_scenarios(t.slug),
+        "suggestions": suggested_scenarios(t.slug),
+        "teaching_notes": t.teaching_notes,
+        "predict_prompt": t.predict_prompt or PREDICT_PROMPTS.get(t.slug, ""),
         "concept_slugs": t.concept_slugs, "source_refs": t.source_refs,
     }
 
@@ -73,8 +77,25 @@ def run_simulation(
         db.add(TwinRun(user_id=user.id, twin_slug=slug, inputs=result.inputs,
                        outputs=result.outputs, evidence_type=result.evidence_type))
         db.commit()
-    return {"twin_slug": slug, "inputs": result.inputs, "outputs": result.outputs,
-            "evidence_type": result.evidence_type, "notes": result.notes}
+    payload = {
+        "twin_slug": slug, "inputs": result.inputs, "outputs": result.outputs,
+        "evidence_type": result.evidence_type, "notes": result.notes,
+        "warnings": result.warnings, "teaching_points": result.teaching_points,
+        "series": result.series,
+    }
+    # Incident ground truth stays off the wire until the learner commits (engine withholds it).
+    return payload
+
+
+@router.post("/{slug}/run")
+def run_twin(
+    slug: str,
+    req: SimulateRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_or_create_user),
+) -> dict:
+    """Spec alias of simulate — same predict-gate on the client."""
+    return run_simulation(slug, req, db, user)
 
 
 @router.post("/{slug}/sweep")

@@ -61,6 +61,8 @@ class Settings(BaseSettings):
 
     # --- CORS --------------------------------------------------------------------
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    # Modal web URLs are https://<workspace>--<app>-<fn>.modal.run (and custom domains).
+    cors_origin_regex: str = r"https://.*\.modal\.run"
 
     # --- Cost governance ---------------------------------------------------------
     monthly_token_budget: int = 2_000_000

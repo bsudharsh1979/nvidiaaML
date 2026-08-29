@@ -21,6 +21,11 @@ ENDPOINTS = [
     "/api/diagnostic",
     "/api/admin/content-integrity",
     "/api/voice/status",
+    "/api/notebooks",
+    "/api/risks",
+    "/api/setup",
+    "/api/search?q=evasion",
+    "/api/learning/reviews/due",
 ]
 
 

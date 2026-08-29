@@ -12,6 +12,7 @@ from abc import ABC, abstractmethod
 import httpx
 
 from ..config import settings
+from .tts_text import elevenlabs_voice_settings, prepare_tts_text
 
 
 class VoiceProvider(ABC):
@@ -35,14 +36,20 @@ class ElevenLabsVoiceProvider(VoiceProvider):
     def available(self) -> bool:
         return bool(settings.elevenlabs_api_key)
 
-    def synthesize(self, text: str, *, voice_id: str | None = None) -> bytes:
+    def synthesize(self, text: str, *, voice_id: str | None = None, clip: bool = True,
+                   language: str | None = None) -> bytes:
         if not self.available():
             raise RuntimeError("ElevenLabs not configured")
         vid = voice_id or settings.elevenlabs_voice_id or "Rachel"
+        payload = {
+            "text": prepare_tts_text(text, clip),
+            "model_id": "eleven_turbo_v2",
+            "voice_settings": elevenlabs_voice_settings(),
+        }
         resp = httpx.post(
             f"https://api.elevenlabs.io/v1/text-to-speech/{vid}",
             headers={"xi-api-key": settings.elevenlabs_api_key, "accept": "audio/mpeg"},
-            json={"text": text[:2500], "model_id": "eleven_turbo_v2"},
+            json=payload,
             timeout=60,
         )
         resp.raise_for_status()
@@ -58,13 +65,14 @@ class SarvamVoiceProvider(VoiceProvider):
     def available(self) -> bool:
         return bool(settings.sarvam_api_key)
 
-    def synthesize(self, text: str, *, voice_id: str | None = None, language: str = "en-IN") -> bytes:
+    def synthesize(self, text: str, *, voice_id: str | None = None, language: str = "en-IN",
+                   clip: bool = True) -> bytes:
         if not self.available():
             raise RuntimeError("Sarvam not configured")
         resp = httpx.post(
             "https://api.sarvam.ai/text-to-speech",
             headers={"api-subscription-key": settings.sarvam_api_key},
-            json={"inputs": [text[:2500]], "target_language_code": language},
+            json={"inputs": [prepare_tts_text(text, clip)], "target_language_code": language},
             timeout=60,
         )
         resp.raise_for_status()
@@ -92,10 +100,12 @@ def get_voice_provider(name: str | None = None) -> VoiceProvider:
         "elevenlabs": ElevenLabsVoiceProvider(),
         "sarvam": SarvamVoiceProvider(),
         "openai_realtime": OpenAIRealtimeVoiceProvider(),
+        "auto": None,
     }
-    if name and name in providers:
-        return providers[name]
-    for p in providers.values():
+    requested = (name or "auto").lower()
+    if requested in ("elevenlabs", "sarvam", "openai_realtime"):
+        return providers[requested]
+    for p in (ElevenLabsVoiceProvider(), SarvamVoiceProvider(), OpenAIRealtimeVoiceProvider()):
         if p.available():
             return p
     return ElevenLabsVoiceProvider()

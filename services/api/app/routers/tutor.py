@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,8 +12,20 @@ from ..deps import get_or_create_user
 from ..mastery import engine as mastery_engine
 from ..models import Concept, TutorMessage, TutorSession, User
 from ..tutor.service import answer_question, detect_concepts
+import json
 
 router = APIRouter(prefix="/tutor", tags=["tutor"])
+
+
+def map_engine(provider: str | None, engine: str | None = None) -> str | None:
+    p = (provider or engine or "auto").lower()
+    if p in ("demo", "offline"):
+        return "offline"
+    if p == "auto":
+        return None
+    if p in ("nim", "openai"):
+        return p
+    return engine
 
 
 class AskRequest(BaseModel):
@@ -21,6 +34,84 @@ class AskRequest(BaseModel):
     mode: str = "course"          # course | research
     depth: str = "engineer"       # school | engineer | research
     engine: str | None = None     # offline | openai | nim
+    provider: str | None = None   # auto | nim | openai | demo
+
+
+class SessionCreate(BaseModel):
+    mode: str = "course"
+    depth: str = "engineer"
+    title: str = "New session"
+
+
+@router.post("/sessions")
+def create_session(
+    req: SessionCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_or_create_user),
+) -> dict:
+    session = TutorSession(user_id=user.id, mode=req.mode, depth=req.depth, title=req.title[:80])
+    db.add(session)
+    db.commit()
+    db.refresh(session)
+    return {"id": session.id, "title": session.title, "mode": session.mode, "depth": session.depth}
+
+
+class MessageRequest(BaseModel):
+    content: str
+    mode: str = "course"
+    depth: str = "engineer"
+    provider: str = "auto"
+
+
+@router.post("/sessions/{session_id}/messages")
+def post_message(
+    session_id: int,
+    req: MessageRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_or_create_user),
+):
+    session = db.get(TutorSession, session_id)
+    if not session or session.user_id != user.id:
+        session = TutorSession(user_id=user.id, mode=req.mode, depth=req.depth,
+                               title=req.content[:80])
+        db.add(session)
+        db.flush()
+
+    db.add(TutorMessage(session_id=session.id, role="learner", content=req.content))
+    result = answer_question(
+        db, user_id=user.id, question=req.content, mode=req.mode, depth=req.depth,
+        engine=map_engine(req.provider),
+    )
+    db.add(TutorMessage(
+        session_id=session.id, role="tutor", content=result["answer"],
+        intent=result["intent"], evidence_type=result["evidence_type"],
+        citations=result["citations"], concepts=[c["slug"] for c in result["concepts"]],
+        provider_trace_id=result["provider_trace_id"],
+    ))
+    db.commit()
+    sid = session.id
+    answer = result["answer"]
+
+    def gen():
+        chunk_size = 48
+        for i in range(0, len(answer), chunk_size):
+            yield f"data: {json.dumps({'delta': answer[i:i+chunk_size]})}\n\n"
+        done = {
+            "done": True,
+            "session_id": sid,
+            "answer": answer,
+            "citations": result["citations"],
+            "evidence_type": result["evidence_type"],
+            "intent": result["intent"],
+            "concepts": result["concepts"],
+            "telemetry": {
+                "provider_trace_id": result.get("provider_trace_id"),
+                "how_served": (result.get("served_by") or {}).get("provider") or "offline",
+            },
+        }
+        yield f"data: {json.dumps(done)}\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream")
 
 
 @router.post("/ask")
@@ -42,7 +133,7 @@ def ask(
 
     result = answer_question(
         db, user_id=user.id, question=req.question, mode=req.mode, depth=req.depth,
-        engine=req.engine,
+        engine=map_engine(req.provider, req.engine),
     )
 
     db.add(TutorMessage(

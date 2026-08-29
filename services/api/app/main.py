@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 
 from .config import settings
 from .db import SessionLocal, init_db
-from .models import Concept, SourceArtifact
+from .models import Concept, SourceArtifact, User
 from .routers import (
     admin,
     assessment,
@@ -22,10 +22,15 @@ from .routers import (
     diagnostic,
     experiments,
     health,
+    learning,
     lessons,
+    notebooks,
     progress,
     questions,
     review,
+    risks,
+    search,
+    setup,
     sources,
     tutor,
     twins,
@@ -44,14 +49,16 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    allow_origin_regex=settings.cors_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-for r in (health.router, sources.router, concepts.router, twins.router, tutor.router,
-          questions.router, review.router, diagnostic.router, progress.router,
-          experiments.router, lessons.router, voice.router, assessment.router, admin.router):
+for r in (health.router, sources.router, notebooks.router, concepts.router, twins.router,
+          tutor.router, questions.router, review.router, diagnostic.router, progress.router,
+          experiments.router, lessons.router, voice.router, assessment.router, admin.router,
+          risks.router, setup.router, learning.router, search.router):
     app.include_router(r, prefix="/api")
 
 
@@ -72,6 +79,10 @@ def _startup() -> None:
                 logger.info("Ingest: %s", ingest_all(db))
                 logger.info("Seed: %s", seed_all(db))
                 logger.info("Questions: %s", load_questions(db))
+                from .models import User
+                if not db.scalar(select(User).where(User.handle == "demo")):
+                    db.add(User(handle="demo", display_name="Learner"))
+                    db.commit()
         except Exception:
             logger.exception("Bootstrap failed; API is up but content may be empty.")
 

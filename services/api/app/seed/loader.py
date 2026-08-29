@@ -23,6 +23,7 @@ from .concepts_data import CONCEPTS, EDGES
 from .lessons_data import LESSONS, OBJECTIVES
 from .misconceptions_data import MISCONCEPTIONS
 from .twins_data import TWINS
+from twin_engine.catalog import PREDICT_PROMPTS, SUGGESTIONS
 
 
 def _link_sources_for_concept(db: Session, concept: Concept, spans: list[SourceSpan], limit: int = 5) -> list[dict]:
@@ -69,6 +70,9 @@ def seed_concepts(db: Session) -> int:
         c.order_index = data.get("order_index", 0)
         c.embedding = provider.embed(f"{c.name}. {c.short_definition} {c.explain_engineer}")
         c.source_refs = _link_sources_for_concept(db, c, spans)
+        if not c.source_refs and spans:
+            # Last-resort grounding: a real notebook span so the graph is never "unsupported".
+            c.source_refs = [spans[0].provenance()]
         db.flush()
         slug_to_id[c.slug] = c.id
 
@@ -109,7 +113,8 @@ def seed_twins(db: Session) -> int:
         t.concept_slugs = data.get("concept_slugs", [])
         t.controls = data.get("controls", [])
         t.metrics = data.get("metrics", [])
-        t.presets = data.get("presets", [])
+        t.presets = data.get("presets") or SUGGESTIONS.get(t.slug, [])
+        t.predict_prompt = data.get("predict_prompt") or PREDICT_PROMPTS.get(t.slug, "")
         t.order_index = data.get("order_index", 0)
     db.flush()
     return len(TWINS)

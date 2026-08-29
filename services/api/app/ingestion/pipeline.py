@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
+from ..ids import artifact_id, cell_id, span_id
 from ..models import Course, NotebookCell, SourceArtifact, SourceSpan
 from ..retrieval.embeddings import get_embedding_provider
 from .documents import parse_pdf, parse_pptx
@@ -119,6 +120,7 @@ def ingest_notebook(db: Session, course: Course, path: Path) -> SourceArtifact:
 
         db.add(
             NotebookCell(
+                id=cell_id(artifact.id, i),
                 artifact_id=artifact.id,
                 cell_index=i,
                 cell_type=cell_type,
@@ -132,10 +134,13 @@ def ingest_notebook(db: Session, course: Course, path: Path) -> SourceArtifact:
         )
 
         # Build retrievable spans for markdown + code (kept small & focused).
+        locator = f"cell:{i}"
+        seq = 0
         if src.strip():
             kind = "markdown" if cell_type == "markdown" else "code"
             for chunk in _chunk(src):
                 span = SourceSpan(
+                    id=span_id(artifact.id, locator, kind, seq),
                     artifact_id=artifact.id,
                     course_id=course.id,
                     source_type="notebook",
@@ -149,9 +154,12 @@ def ingest_notebook(db: Session, course: Course, path: Path) -> SourceArtifact:
                     embedding=provider.embed(f"{section}\n{chunk}"),
                 )
                 db.add(span)
+                seq += 1
         # Stored outputs become their own evidence spans (still COURSE_SOURCE, but tagged).
+        out_seq = 0
         for o in outputs:
             span = SourceSpan(
+                id=span_id(artifact.id, locator, "output", out_seq),
                 artifact_id=artifact.id,
                 course_id=course.id,
                 source_type="notebook",
@@ -165,6 +173,7 @@ def ingest_notebook(db: Session, course: Course, path: Path) -> SourceArtifact:
                 embedding=provider.embed(o["text"][:MAX_SPAN_CHARS]),
             )
             db.add(span)
+            out_seq += 1
     db.flush()
     return artifact
 
@@ -176,9 +185,11 @@ def ingest_script(db: Session, course: Course, path: Path) -> SourceArtifact:
         db, course, path, source_type="script", module=module, order=order, content_hash=_hash(text)
     )
     provider = get_embedding_provider()
-    for chunk in _chunk(text):
+    locator = f"file:{path.name}"
+    for seq, chunk in enumerate(_chunk(text)):
         db.add(
             SourceSpan(
+                id=span_id(artifact.id, locator, "code", seq),
                 artifact_id=artifact.id,
                 course_id=course.id,
                 source_type="script",
@@ -205,10 +216,13 @@ def ingest_document(db: Session, course: Course, path: Path, source_type: str) -
         content_hash=_hash(str(path.stat().st_mtime)),
     )
     provider = get_embedding_provider()
+    seq = 0
     for u in units:
-        for chunk in _chunk(u.text):
+        locator = f"page:{u.index}"
+        for kind_seq, chunk in enumerate(_chunk(u.text)):
             db.add(
                 SourceSpan(
+                    id=span_id(artifact.id, locator, "text", kind_seq),
                     artifact_id=artifact.id,
                     course_id=course.id,
                     source_type=source_type,
@@ -222,6 +236,7 @@ def ingest_document(db: Session, course: Course, path: Path, source_type: str) -
                     embedding=provider.embed(f"{u.title}\n{chunk}"),
                 )
             )
+            seq += 1
     db.flush()
     return artifact
 
@@ -231,11 +246,14 @@ def _upsert_artifact(
     content_hash: str,
 ) -> SourceArtifact:
     rel = str(path.relative_to(Path(settings.course_materials_dir)))
-    existing = db.scalar(
-        select(SourceArtifact).where(
-            SourceArtifact.course_id == course.id, SourceArtifact.relative_path == rel
+    aid = artifact_id(rel)
+    existing = db.get(SourceArtifact, aid)
+    if existing is None:
+        existing = db.scalar(
+            select(SourceArtifact).where(
+                SourceArtifact.course_id == course.id, SourceArtifact.relative_path == rel
+            )
         )
-    )
     if existing:
         # Idempotent re-ingest: drop children and rebuild if content changed.
         if existing.content_hash == content_hash:
@@ -247,9 +265,11 @@ def _upsert_artifact(
         existing.content_hash = content_hash
         existing.module = module
         existing.order_index = order
+        existing.filename = path.name
         db.flush()
         return existing
     artifact = SourceArtifact(
+        id=aid,
         course_id=course.id,
         source_type=source_type,
         filename=path.name,

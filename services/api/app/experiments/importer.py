@@ -76,10 +76,31 @@ def parse_csv(text: str) -> list[dict]:
     return rows
 
 
+def parse_prometheus(text: str) -> list[dict]:
+    """Very small Prometheus text-exposition parser → one metrics row."""
+    row: dict = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        # name{labels} value timestamp
+        if " " not in line:
+            continue
+        left, value, *rest = line.split()
+        name = left.split("{", 1)[0]
+        try:
+            row[name] = float(value)
+        except ValueError:
+            row[name] = value
+    return [row] if row else []
+
+
 def parse_import(text: str, source_format: str) -> list[dict]:
     fmt = source_format.lower()
-    if fmt == "csv":
+    if fmt in ("csv", "aiperf-csv"):
         return parse_csv(text)
+    if fmt in ("prometheus", "prom"):
+        return parse_prometheus(text)
     return parse_json(text)
 
 

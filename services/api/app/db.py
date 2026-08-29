@@ -36,7 +36,17 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    """Create all tables. Alembic is available for real migrations; this keeps the demo simple."""
+    """Create all tables. Recreate SQLite if a previous integer-id schema is present."""
+    from sqlalchemy import inspect as sa_inspect
+
     from . import models  # noqa: F401  (register models on Base.metadata)
+
+    if settings.is_sqlite:
+        insp = sa_inspect(engine)
+        if "source_artifacts" in insp.get_table_names():
+            cols = {c["name"]: c for c in insp.get_columns("source_artifacts")}
+            id_type = str(cols.get("id", {}).get("type", "")).upper()
+            if id_type and "INT" in id_type and "CHAR" not in id_type:
+                Base.metadata.drop_all(bind=engine)
 
     Base.metadata.create_all(bind=engine)

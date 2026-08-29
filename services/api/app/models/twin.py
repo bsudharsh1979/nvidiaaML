@@ -28,6 +28,7 @@ class DigitalTwin(Base):
     metrics: Mapped[list] = mapped_column(JSON, default=list)
     presets: Mapped[list] = mapped_column(JSON, default=list)
     teaching_notes: Mapped[str] = mapped_column(Text, default="")
+    predict_prompt: Mapped[str] = mapped_column(Text, default="")
     source_refs: Mapped[list] = mapped_column(JSON, default=list)
     order_index: Mapped[int] = mapped_column(Integer, default=0)
 

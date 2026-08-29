@@ -42,7 +42,8 @@ def test_course_concepts_have_source_provenance(client):
 def test_every_question_has_source_and_answer(client):
     stats = client.get("/api/questions/stats").json()
     assert stats["total"] >= 100
-    listed = client.get("/api/questions?limit=500").json()["questions"]
+    listed = client.get("/api/questions?limit=2000").json()["questions"]
+    assert stats["total"] >= 500
     for q in listed:
         assert q["source_refs"], f"question {q['external_id']} missing provenance"
         assert q["evidence_type"] in {"COURSE_SOURCE", "EXPECTED_RESULT"}

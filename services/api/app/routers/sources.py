@@ -6,7 +6,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
+from ..ids import STALE_SOURCE
 from ..models import NotebookCell, SourceArtifact, SourceSpan
+from ..resolve import resolve_artifact, resolve_span
 from ..retrieval.search import hybrid_search
 
 router = APIRouter(prefix="/sources", tags=["sources"])
@@ -26,23 +28,8 @@ def list_sources(db: Session = Depends(get_db)) -> dict:
 
 
 @router.get("/artifact/{artifact_id}")
-def get_artifact(artifact_id: int, db: Session = Depends(get_db)) -> dict:
-    a = db.get(SourceArtifact, artifact_id)
-    if not a:
-        raise HTTPException(404, "artifact not found")
-    cells = sorted(a.cells, key=lambda c: c.cell_index)
-    return {
-        "id": a.id, "filename": a.filename, "title": a.title, "module": a.module,
-        "source_type": a.source_type,
-        "cells": [
-            {
-                "cell_index": c.cell_index, "cell_type": c.cell_type, "section": c.section,
-                "source": c.source, "outputs": c.outputs,
-                "has_stored_output": c.has_stored_output, "signals": c.signals,
-            }
-            for c in cells
-        ],
-    }
+def get_artifact_legacy(artifact_id: str, db: Session = Depends(get_db)) -> dict:
+    return get_source(artifact_id, db)
 
 
 @router.get("/span")
@@ -95,4 +82,26 @@ def search(
             }
             for h in hits
         ],
+    }
+
+
+@router.get("/{artifact_id}")
+def get_source(artifact_id: str, db: Session = Depends(get_db)) -> dict:
+    try:
+        a = resolve_artifact(db, artifact_id)
+    except HTTPException:
+        raise HTTPException(404, STALE_SOURCE)
+    cells = sorted(a.cells, key=lambda c: c.cell_index)
+    return {
+        "id": a.id, "filename": a.filename, "title": a.title, "module": a.module,
+        "source_type": a.source_type, "relative_path": a.relative_path,
+        "cells": [
+            {
+                "id": c.id, "cell_index": c.cell_index, "cell_type": c.cell_type, "section": c.section,
+                "source": c.source, "outputs": c.outputs,
+                "has_stored_output": c.has_stored_output, "signals": c.signals,
+            }
+            for c in cells
+        ],
+        "span_count": len(a.spans),
     }
