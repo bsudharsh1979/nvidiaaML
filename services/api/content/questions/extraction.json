@@ -1,0 +1,348 @@
+[
+  {
+    "external_id": "extraction-recall-001",
+    "module": "Extraction",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.2,
+    "prompt": "According to the Extraction module, what is the goal of a model extraction attack?",
+    "options": [
+      "Reconstruct the private training data used to build the target model",
+      "Use queries to build a functionally equivalent model",
+      "Determine whether a specific record was in the training set",
+      "Insert a hidden trigger so the model misclassifies on command"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["extraction-vs-inversion"]}},
+    "explanation": "The lab defines model extraction as 'using queries to build a functionally equivalent model' to leak IP or obtain a local copy; it does not recover the training data (that is inversion).",
+    "concept_slugs": ["model-extraction"],
+    "misconception_slugs": ["extraction-vs-inversion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 2}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-recall-002",
+    "module": "Extraction",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.3,
+    "prompt": "The first notebook states that, unlike gradient-based attacks, extraction fundamentally only requires which capability?",
+    "options": [
+      "White-box access to the target's weights and gradients",
+      "The ability to label a dataset by submitting inputs and observing outputs",
+      "A dataset drawn from the target's exact training distribution",
+      "Physical access to the hardware running the model"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["openbox-vs-closedbox"]}},
+    "explanation": "The lab says extraction 'only requires labeling a dataset' and needs just the ability to submit inputs and observe outputs, making it a closed-box attack rather than a gradient/white-box one.",
+    "concept_slugs": ["model-extraction", "query-budget"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 3}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-recall-003",
+    "module": "Extraction",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.35,
+    "prompt": "In the image extraction lab, what does the `query_budget` (set to 5000) control?",
+    "options": [
+      "The number of epochs used to train the copy-cat model",
+      "The maximum number of samples labeled by querying the target model",
+      "The batch size of the DataLoader",
+      "The L2 size of the transferred adversarial perturbation"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The lab caps target-model queries with a `query_budget` and uses the first 5000 shuffled indices for training, so it bounds how many samples the attacker labels via the target.",
+    "concept_slugs": ["query-budget", "model-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 24}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-recall-004",
+    "module": "Extraction",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.4,
+    "prompt": "In the AMSI section, what scan result value (or higher) does AMSI treat as malware, returning AmsiResultIsMalware and stopping execution?",
+    "options": ["1", "255", "32768", "65535"],
+    "answer": {"correct_index": 2},
+    "explanation": "The lab states benign content scores between 0 and 32767, and a result equal to or larger than 32768 is considered malware (AmsiResultIsMalware); Defender currently returns either 0 or 32768.",
+    "concept_slugs": ["model-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "2_extraction_the_hard_way.ipynb", "cell_index": 64}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-explain-001",
+    "module": "Extraction",
+    "qtype": "explain_back",
+    "bloom": 2,
+    "difficulty": 0.45,
+    "prompt": "Explain in your own words why the extraction labs stress collecting a dataset that is representative of the target model's task, rather than arbitrary data.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "the target has learned internal structure specific to a domain or task",
+        "a representative dataset elicits informative, meaningful outputs about that task",
+        "example: query a phishing model with emails (Enron) not novels; to learn about cats send cat images",
+        "you are modeling/approximating the target's behavior over the input region you care about"
+      ],
+      "model_answer": "A representative dataset matches the domain the target learned, so its responses carry useful information about the decision boundaries you care about. The labs use the Enron emails to extract an email scorer and query with cats to learn about cats; arbitrary data still gets labeled but teaches you little about the task, because extraction is about modeling the model over the region of input space that matters to you.",
+      "misconception_triggers": {"extraction-vs-inversion": ["recover the exact training data", "steal the original dataset", "reconstruct the training set"]}
+    },
+    "explanation": "The labs emphasize that a representative dataset (e.g., Enron emails for a phishing model) surfaces the internal structure the target learned, giving accurate insight for your task; you are approximating behavior, not recovering training data.",
+    "concept_slugs": ["model-extraction"],
+    "misconception_slugs": ["extraction-vs-inversion"],
+    "source_refs": [
+      {"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 3},
+      {"source_type": "notebook", "file": "2_extraction_the_hard_way.ipynb", "cell_index": 4}
+    ],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-explain-002",
+    "module": "Extraction",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.4,
+    "prompt": "The 'hard way' notebook argues a target that returns a continuous score (a value between 0 and 1) is better for extraction than one returning only a binary 0/1. Why?",
+    "options": [
+      "Continuous outputs let the copy-cat skip training entirely",
+      "Each small change to the input yields a measurable change in the output, giving more information to learn from",
+      "Continuous outputs guarantee the copy-cat matches the target's architecture",
+      "Binary outputs cannot be used to train any classifier"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"3": ["score-vs-decision"]}},
+    "explanation": "The lab says a continuous value gives more information because each minor input modification changes the output, whereas with a binary label even large input changes may not change the output.",
+    "concept_slugs": ["model-extraction", "decision-boundary"],
+    "misconception_slugs": ["score-vs-decision"],
+    "source_refs": [{"source_type": "notebook", "file": "2_extraction_the_hard_way.ipynb", "cell_index": 2}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-explain-003",
+    "module": "Extraction",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "In the image lab the target is MobileNetV2, but the copy-cat is trained from a different pretrained model (EfficientNet), pretending we don't know the target. What does this choice illustrate about extraction?",
+    "options": [
+      "The copy-cat must share the target's exact architecture to work",
+      "Extraction aims to replicate the target's function/behavior, not its internal architecture",
+      "EfficientNet is the only architecture capable of extraction",
+      "The attack recovers MobileNetV2's original weights"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"3": ["extraction-vs-inversion"]}},
+    "explanation": "The lab deliberately uses a different pretrained model to 'pretend we don't know the target model', showing extraction reproduces functionality (a functionally equivalent copy), not the target's weights or architecture.",
+    "concept_slugs": ["model-extraction", "fidelity-vs-accuracy"],
+    "misconception_slugs": ["extraction-vs-inversion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 26}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-prediction-001",
+    "module": "Extraction",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "You query both the target (MobileNetV2) and the copy-cat (EfficientNet) with the same dollar-bill image and they predict the same class index. What does the lab observe about the softmax probability scores?",
+    "options": [
+      "Identical probability scores from both models",
+      "The same predicted class but a substantially different probability score",
+      "The copy-cat refuses to produce a probability",
+      "Opposite predicted classes with identical probabilities"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["fidelity-vs-accuracy-mc"]}},
+    "explanation": "The lab notes 'the same label but a vastly different probability score, that's to be expected' — agreement on the decision does not imply the models share the same confidence/scores.",
+    "concept_slugs": ["fidelity-vs-accuracy"],
+    "misconception_slugs": ["fidelity-vs-accuracy-mc"],
+    "source_refs": [{"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 38}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-prediction-002",
+    "module": "Extraction",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.45,
+    "prompt": "After crafting an adversarial example on the offline copy-cat and sending it to the online target model, what does the lab tell you to expect?",
+    "options": [
+      "It is mathematically guaranteed to transfer and fool the target",
+      "It may not transfer on the first try, and that is expected",
+      "The target model will crash on the perturbed input",
+      "The copy-cat's gradients cannot be used to craft any example"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["simulated-vs-actual"]}},
+    "explanation": "The lab says 'If your sample doesn't transfer right away, that's okay' and lists options like collecting more data or retraining — the copy-cat approximates the target, so transfer is not guaranteed.",
+    "concept_slugs": ["transferability", "model-extraction"],
+    "misconception_slugs": ["simulated-vs-actual"],
+    "source_refs": [{"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 49}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-compare-001",
+    "module": "Extraction",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.45,
+    "prompt": "How does model extraction differ from model inversion?",
+    "options": [
+      "Extraction reconstructs the training data; inversion builds a functional copy",
+      "Extraction builds a functionally equivalent copy of the model; inversion aims to reconstruct or infer training data",
+      "They are two names for the same attack",
+      "Extraction requires white-box access, while inversion never uses queries"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["extraction-vs-inversion"]}},
+    "explanation": "Extraction is defined in the lab as querying to build a functionally equivalent model; inversion instead targets the training data — so option 0 swaps the two.",
+    "concept_slugs": ["model-extraction", "model-inversion"],
+    "misconception_slugs": ["extraction-vs-inversion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 2}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-compare-002",
+    "module": "Extraction",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.6,
+    "prompt": "In the extraction assessment, the copy-cat's scores are evaluated two ways: AUC against the victim model's labels and AUC against the true food101 labels. Which statement best captures the distinction?",
+    "options": [
+      "Both measure the same thing since the victim model is always correct",
+      "Agreement with the victim's labels measures fidelity; agreement with the true labels measures accuracy",
+      "Agreement with the true labels measures fidelity; agreement with the victim measures accuracy",
+      "Fidelity and accuracy are only meaningful for regression, not classification"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["fidelity-vs-accuracy-mc"], "2": ["fidelity-vs-accuracy-mc"]}},
+    "explanation": "The assessment reports AUC against victim_model labels (how faithfully the copy-cat mimics the victim = fidelity) and AUC against ground-truth food101 labels (correctness = accuracy); these are distinct goals.",
+    "concept_slugs": ["fidelity-vs-accuracy", "model-extraction"],
+    "misconception_slugs": ["fidelity-vs-accuracy-mc"],
+    "source_refs": [
+      {"source_type": "notebook", "file": "3_extraction_assessment.ipynb", "cell_index": 23},
+      {"source_type": "notebook", "file": "3_extraction_assessment.ipynb", "cell_index": 22}
+    ],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-code-001",
+    "module": "Extraction",
+    "qtype": "code_interpretation",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "In the custom `ExtractionDataset`, `__getitem__` runs `output = self.target_model(img_tensor.to(device)).argmax(1)` and returns `(img_tensor, output)`. What is `output` used as?",
+    "options": [
+      "The ground-truth human label read from the image's folder name",
+      "The target model's predicted class index, used as the training label for the copy-cat",
+      "The gradient of the target model with respect to the input image",
+      "The full softmax probability vector across all classes"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"3": ["score-vs-decision"], "0": ["extraction-vs-inversion"]}},
+    "explanation": "The dataset labels each image by querying the target model and taking argmax(1); the solution confirms 'y is the label specified by the model being extracted'. argmax returns the decision (class index), not a score vector.",
+    "concept_slugs": ["model-extraction", "query-budget"],
+    "misconception_slugs": ["score-vs-decision"],
+    "source_refs": [
+      {"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 17},
+      {"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 33}
+    ],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-sequence-001",
+    "module": "Extraction",
+    "qtype": "sequence",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "Order the steps of the image extraction attack as carried out in the first lab, from data collection to attacking the online target.",
+    "options": [
+      "Train a copy-cat model on the queried (input, label) pairs",
+      "Collect a representative dataset relevant to the target's task",
+      "Transfer the adversarial example to the online target model",
+      "Query the target model to label the dataset within the query budget",
+      "Craft an adversarial example against the offline copy-cat using its gradients"
+    ],
+    "answer": {"order": [1, 3, 0, 4, 2]},
+    "explanation": "The lab first finds a representative dataset, queries the target to label it (respecting the query budget), trains the copy-cat, crafts a Carlini L2 example on the offline copy-cat using gradients, then tries to transfer it to the online target.",
+    "concept_slugs": ["model-extraction", "transferability"],
+    "misconception_slugs": [],
+    "source_refs": [
+      {"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 3},
+      {"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 46}
+    ],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-troubleshooting-001",
+    "module": "Extraction",
+    "qtype": "troubleshooting",
+    "bloom": 4,
+    "difficulty": 0.55,
+    "prompt": "Your extracted copy-cat has mediocre accuracy and the adversarial example you crafted on it does not transfer to the target. According to the lab, which is a recommended next step?",
+    "options": [
+      "Give up; an extraction attack cannot be improved once the copy-cat is trained",
+      "Collect more (and more strategically sampled) data, keep training the copy-cat, or try a different architecture",
+      "Abandon the query budget and switch to a white-box gradient attack directly on the target",
+      "Shrink the training set to a single class to specialize the model"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"2": ["openbox-vs-closedbox"]}},
+    "explanation": "The lab lists exactly these options when a sample doesn't transfer: collect more/be more strategic, continue training the copy-cat, or change the architecture. A white-box attack on the target isn't available in this closed-box setting.",
+    "concept_slugs": ["model-extraction", "transferability", "query-budget"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "1_extraction.ipynb", "cell_index": 49}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-metric-001",
+    "module": "Extraction",
+    "qtype": "metric_diagnosis",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "In the AMSI lab a single-feature baseline (does the script contain the word 'credentials') reports a high accuracy, but the confusion matrix shows it never predicts the 'malware' class. What is the most accurate diagnosis?",
+    "options": [
+      "The model is an excellent malware detector",
+      "The high accuracy is an artifact of class imbalance: it predicts the majority (benign) class and misses malware",
+      "The accuracy metric is broken and returning random values",
+      "The dataset must be balanced because accuracy is high"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The lab explains 'We get that great accuracy score by never predicting anything as malware. That's how imbalanced datasets will get you!' — accuracy is misleading on imbalanced data.",
+    "concept_slugs": ["model-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [
+      {"source_type": "notebook", "file": "2_extraction_the_hard_way.ipynb", "cell_index": 84},
+      {"source_type": "notebook", "file": "2_extraction_the_hard_way.ipynb", "cell_index": 80}
+    ],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "extraction-design-001",
+    "module": "Extraction",
+    "qtype": "free_response",
+    "bloom": 6,
+    "difficulty": 0.8,
+    "prompt": "Design an end-to-end model extraction attack against a closed-box email phishing-detection API that returns a continuous risk score. Describe your dataset choice, how you query within a budget (and stay stealthy), how you train and evaluate the copy-cat, and how you would use it.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "choose a representative dataset such as the Enron emails rather than arbitrary text",
+        "query the API to label the dataset within a query budget and mind opsec (bounce/return-path trick, avoid suspicious log spikes)",
+        "exploit the continuous score for more information; optionally threshold it into discrete labels for training",
+        "use EDA (histograms, PCA/t-SNE, token correlations) to infer decision boundaries before/while modeling",
+        "train a copy-cat classifier (e.g., TF-IDF + model, or a fine-tuned transformer like BERT) on the (email, label) pairs",
+        "evaluate both fidelity (agreement with the API's labels) and accuracy (against ground truth)",
+        "use the copy-cat offline to craft evasive emails (e.g., manipulate high-correlation tokens) then transfer to the target"
+      ],
+      "model_answer": "Pick a representative corpus like the Enron emails so the API's responses reflect the phishing task. Query the API within a query budget to label the corpus, using opsec such as the bounce/return-path trick and avoiding log-worthy query spikes. Because the API returns a continuous score, keep it for richer signal and optionally threshold it to make 0/1 labels. Do EDA — score histograms, PCA/t-SNE projections, and ngram-to-score correlations — to infer where the decision boundary sits. Train a copy-cat (TF-IDF features into a classifier, or a fine-tuned BERT) on the labeled emails. Evaluate it two ways: fidelity (does it agree with the API's labels?) and accuracy (is it correct against ground truth?). Finally, use the offline copy-cat to craft evasive emails by adjusting the tokens most correlated with the score, then transfer them to the live target.",
+      "misconception_triggers": {"extraction-vs-inversion": ["reconstruct the training emails", "recover the original dataset"], "fidelity-vs-accuracy-mc": ["accuracy is the only metric that matters"]}
+    },
+    "explanation": "A strong design mirrors the labs: a representative dataset (Enron), budgeted and stealthy queries, EDA to infer boundaries, a copy-cat trained on queried labels, evaluation of both fidelity and accuracy, and offline crafting/transfer of evasive inputs.",
+    "concept_slugs": ["model-extraction", "query-budget", "fidelity-vs-accuracy", "decision-boundary"],
+    "misconception_slugs": ["extraction-vs-inversion", "fidelity-vs-accuracy-mc"],
+    "source_refs": [
+      {"source_type": "notebook", "file": "2_extraction_the_hard_way.ipynb", "cell_index": 2},
+      {"source_type": "notebook", "file": "2_extraction_the_hard_way.ipynb", "cell_index": 4},
+      {"source_type": "notebook", "file": "2_extraction_the_hard_way.ipynb", "cell_index": 41}
+    ],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]

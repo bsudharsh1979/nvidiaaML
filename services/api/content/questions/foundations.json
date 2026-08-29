@@ -1,0 +1,205 @@
+[
+  {
+    "external_id": "found-recall-001",
+    "module": "Foundations",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.2,
+    "prompt": "Adversarial machine learning is best described as…",
+    "options": [
+      "A way to train models faster",
+      "The study of attacks against ML systems and the defenses that counter them",
+      "A data-labeling technique",
+      "A cloud deployment framework"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Adversarial ML is the security discipline for ML: evasion, extraction, inversion, membership inference, poisoning, and their defenses.",
+    "concept_slugs": ["adversarial-ml"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 4}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-recall-002",
+    "module": "Foundations",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.35,
+    "prompt": "What does a 'threat model' specify?",
+    "options": [
+      "The neural network architecture",
+      "What the attacker knows and can do (knowledge, access, capability, goal)",
+      "The training loss function",
+      "The dataset license"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "A threat model states attacker knowledge (white/black box), access (gradients/scores/labels), capability (query/perturbation budget), and objective. Attacks are only meaningful relative to it.",
+    "concept_slugs": ["threat-model"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 4}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-recall-003",
+    "module": "Foundations",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.4,
+    "prompt": "A decision boundary in a classifier is…",
+    "options": [
+      "The maximum batch size",
+      "The surface in input space where the predicted class changes",
+      "The number of layers in the network",
+      "The learning-rate schedule"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The decision boundary is where argmax of the class scores changes; evasion pushes inputs across it and decision-based attacks walk along it.",
+    "concept_slugs": ["decision-boundary"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 5}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-explain-004",
+    "module": "Foundations",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "Why is 'high model confidence' NOT the same as 'the input is a valid, in-distribution example'?",
+    "options": [
+      "Confidence is always random",
+      "A classifier must assign probabilities across its classes, so noise or adversarial inputs can score high confidence",
+      "Confidence is only meaningful for regression",
+      "Because softmax outputs are integers"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["confident-noise"]}},
+    "explanation": "Models have no 'none of the above' option; adversarial or noise inputs can produce confident, wrong predictions.",
+    "concept_slugs": ["adversarial-example", "decision-boundary"],
+    "misconception_slugs": ["confident-noise"],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 27}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-map-005",
+    "module": "Foundations",
+    "qtype": "multi_select",
+    "bloom": 2,
+    "difficulty": 0.55,
+    "prompt": "Which of the following are attack families covered by the course? (Select all that apply.)",
+    "options": ["Evasion", "Model extraction", "Membership inference", "Data poisoning"],
+    "answer": {"correct_indices": [0, 1, 2, 3]},
+    "explanation": "The course covers evasion, extraction, inversion/membership inference, poisoning, and LLM attacks — the major adversarial-ML families.",
+    "concept_slugs": ["adversarial-ml", "adversarial-example", "model-extraction", "membership-inference", "data-poisoning"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 3}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-recall-006",
+    "module": "Foundations",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.45,
+    "prompt": "The Adversarial Robustness Toolbox (ART) is used in the labs primarily to…",
+    "options": [
+      "Serve models in production",
+      "Provide a common interface to run attacks (and defenses) against wrapped estimators",
+      "Label datasets automatically",
+      "Visualize training curves"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "ART wraps models as estimators (e.g. PyTorchClassifier, BlackBoxClassifier) so attacks like CarliniL2Method and HopSkipJump run through one API.",
+    "concept_slugs": ["art-toolbox"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessments.ipynb", "cell_index": 7}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-predict-007",
+    "module": "Foundations",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "An attacker loses gradient access to a model (it becomes a query-only API). Predict the impact on their attack options.",
+    "options": [
+      "No change — gradients are never needed",
+      "They must switch to black-box (query-based) attacks and spend queries",
+      "They can no longer attack the model at all",
+      "They automatically get the training data"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"2": ["openbox-vs-closedbox"]}},
+    "explanation": "Losing gradients forces a move from white-box to black-box attacks (SimBA/HopSkipJump/extraction), which trade queries for the missing gradient information.",
+    "concept_slugs": ["open-box-attack", "closed-box-attack", "query-budget"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion-closed-box.ipynb", "cell_index": 3}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-explain-008",
+    "module": "Foundations",
+    "qtype": "explain_back",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "Explain, in your own words, why every robustness claim must state a threat model.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "robustness depends on attacker knowledge and capability",
+        "a defense strong vs weak attacks may fail vs strong ones",
+        "without a threat model claims are not testable",
+        "must state white vs black box and budgets"
+      ],
+      "model_answer": "Robustness is only meaningful against a specified attacker. A model 'robust' to FGSM may fall to C&W; a claim without stated knowledge/capability/goal isn't falsifiable.",
+      "misconception_triggers": {}
+    },
+    "explanation": "Threat models make robustness claims precise and testable.",
+    "concept_slugs": ["threat-model"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 6}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-seq-009",
+    "module": "Foundations",
+    "qtype": "sequence",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "Order these attack families by WHEN they act in the ML lifecycle, from training-time to inference-time.",
+    "options": [
+      "Data poisoning (corrupts training data)",
+      "Model extraction (queries a deployed model)",
+      "Evasion (perturbs an input at inference)"
+    ],
+    "answer": {"order": [0, 1, 2]},
+    "explanation": "Poisoning is train-time; extraction and evasion act on a deployed model, with evasion being the per-input inference-time attack.",
+    "concept_slugs": ["data-poisoning", "model-extraction", "adversarial-example"],
+    "misconception_slugs": ["poisoning-vs-evasion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 3}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "found-freeresp-010",
+    "module": "Foundations",
+    "qtype": "free_response",
+    "bloom": 5,
+    "difficulty": 0.7,
+    "prompt": "You are asked to 'make our model secure'. Explain why that request is underspecified and what you would clarify first.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "security is relative to a threat model",
+        "clarify attacker knowledge access and capability",
+        "clarify which attack families matter (evasion extraction privacy poisoning)",
+        "define acceptable accuracy vs robustness trade-offs",
+        "no model is secure against all attackers"
+      ],
+      "model_answer": "'Secure' is undefined without a threat model. I'd clarify the attacker's knowledge/access/budget, which attack families matter, and the acceptable robustness/accuracy trade-off, since no model resists all attackers.",
+      "misconception_triggers": {}
+    },
+    "explanation": "Security is threat-model-relative; clarifying it is the first engineering step.",
+    "concept_slugs": ["threat-model", "adversarial-ml"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 4}],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]

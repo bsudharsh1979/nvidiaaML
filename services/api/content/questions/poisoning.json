@@ -1,0 +1,281 @@
+[
+  {
+    "external_id": "poison-recall-001",
+    "module": "Poisoning",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.25,
+    "prompt": "When does a data poisoning attack take effect, relative to the model lifecycle?",
+    "options": ["At inference time on a trained model", "At training time by corrupting the data", "Only during deployment", "Only during hyperparameter tuning"],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["poisoning-vs-evasion"]}},
+    "explanation": "Poisoning is a training-time attack: the adversary corrupts the training data so the resulting model misbehaves. Evasion is the inference-time attack.",
+    "concept_slugs": ["data-poisoning"],
+    "misconception_slugs": ["poisoning-vs-evasion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 7}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-recall-002",
+    "module": "Poisoning",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.35,
+    "prompt": "What defines a 'clean-label' poisoning attack such as Witches' Brew?",
+    "options": [
+      "The attacker flips labels to obviously wrong classes",
+      "The poisoned samples keep correct, natural-looking labels",
+      "It only works on clean (noise-free) datasets",
+      "It requires access to the model's gradients at inference time"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["cleanlabel-confusion"]}},
+    "explanation": "Clean-label attacks keep labels correct and images natural, so a human label audit cannot spot them; they steer the model via crafted perturbations (gradient matching).",
+    "concept_slugs": ["witches-brew", "data-poisoning"],
+    "misconception_slugs": ["cleanlabel-confusion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 18}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-recall-003",
+    "module": "Poisoning",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.4,
+    "prompt": "A backdoor (trojan) attack is characterized by which behavior?",
+    "options": [
+      "The model fails on all inputs",
+      "The model behaves normally except when a specific trigger is present",
+      "The model refuses to train",
+      "The model leaks its training data on every query"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "A backdoor associates a trigger pattern with a target label; the model keeps clean accuracy, so it looks healthy until the trigger appears.",
+    "concept_slugs": ["backdoor-trigger", "data-poisoning"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 7}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-explain-004",
+    "module": "Poisoning",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "Why is a backdoored model hard to detect by measuring accuracy on a normal test set?",
+    "options": [
+      "Because accuracy tests are always unreliable",
+      "Because the backdoor only activates on triggered inputs, leaving clean accuracy high",
+      "Because poisoning always lowers test accuracy to zero",
+      "Because the trigger changes the test set"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The trigger is rare in normal data, so clean-set accuracy stays high; detection needs representation-level methods (spectral signatures, activation clustering), not accuracy.",
+    "concept_slugs": ["backdoor-trigger", "poisoning-defenses"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-explain-005",
+    "module": "Poisoning",
+    "qtype": "explain_back",
+    "bloom": 2,
+    "difficulty": 0.55,
+    "prompt": "Explain why you cannot catch a Witches' Brew poison just by checking that every training image has the correct label.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "clean-label attacks keep labels correct",
+        "the poison is a small perturbation on a correctly labeled image",
+        "gradient matching steers training without changing labels",
+        "detection needs representation or gradient analysis not label checks"
+      ],
+      "model_answer": "Witches' Brew perturbs correctly-labeled, natural-looking images so their training gradients align with an adversarial target. Because the labels are valid, a label audit finds nothing; you need gradient/representation-level defenses.",
+      "misconception_triggers": {"cleanlabel-confusion": ["labels are wrong", "flip the label"]}
+    },
+    "explanation": "Correct labels do not imply clean data; clean-label attacks are invisible to label audits.",
+    "concept_slugs": ["witches-brew"],
+    "misconception_slugs": ["cleanlabel-confusion"],
+    "source_refs": [{"source_type": "notebook", "file": "answers-1_poisoning.ipynb", "cell_index": 0}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-predict-006",
+    "module": "Poisoning",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "You increase the poison rate from 2% to 20% for a dirty-label backdoor. Predict the effect on attack success AND on how easy the attack is to detect.",
+    "options": [
+      "Attack success rises; detectability also rises",
+      "Attack success falls; detectability falls",
+      "Both are unchanged",
+      "Attack success rises; detectability falls to zero"
+    ],
+    "answer": {"correct_index": 0},
+    "explanation": "More poison generally raises attack success but makes the anomaly louder and easier for defenses/audits to catch — the core stealth/strength trade-off.",
+    "concept_slugs": ["data-poisoning", "backdoor-trigger"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 7}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-predict-007",
+    "module": "Poisoning",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.6,
+    "prompt": "Switching from a dirty-label backdoor to a clean-label attack at the same poison rate will most likely…",
+    "options": [
+      "Increase both stealth and raw attack strength",
+      "Increase stealth but slightly reduce raw attack strength",
+      "Reduce stealth and increase attack strength",
+      "Have no effect on either"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["cleanlabel-confusion"]}},
+    "explanation": "Clean-label attacks are stealthier (they pass label audits) but constrained (labels must stay correct), so they are usually somewhat weaker per poisoned sample.",
+    "concept_slugs": ["witches-brew", "data-poisoning"],
+    "misconception_slugs": ["cleanlabel-confusion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 18}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-compare-008",
+    "module": "Poisoning",
+    "qtype": "mcq",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "Which statement correctly distinguishes poisoning from evasion?",
+    "options": [
+      "Poisoning perturbs a single input at inference; evasion corrupts training data",
+      "Poisoning corrupts training data; evasion perturbs an input to a trained model at inference",
+      "They are the same attack under different names",
+      "Both require access to model gradients at training time"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["poisoning-vs-evasion"]}},
+    "explanation": "Poisoning is train-time; evasion is inference-time. Confusing the two mixes up when the attack acts.",
+    "concept_slugs": ["data-poisoning", "adversarial-example"],
+    "misconception_slugs": ["poisoning-vs-evasion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 3}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-multi-009",
+    "module": "Poisoning",
+    "qtype": "multi_select",
+    "bloom": 2,
+    "difficulty": 0.6,
+    "prompt": "Which of these are recognized defenses against data poisoning/backdoors? (Select all that apply.)",
+    "options": ["Spectral signatures", "Activation clustering", "Increasing the learning rate", "Data provenance / sanitization"],
+    "answer": {"correct_indices": [0, 1, 3]},
+    "explanation": "Spectral signatures and activation clustering detect anomalous representations; provenance/sanitization limits untrusted data. Learning rate is not a poisoning defense.",
+    "concept_slugs": ["poisoning-defenses"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-seq-010",
+    "module": "Poisoning",
+    "qtype": "sequence",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "Order the stages of a clean-label (Witches' Brew) poisoning attack.",
+    "options": [
+      "Choose a target sample to misclassify",
+      "Craft small perturbations on correctly-labeled base images via gradient matching",
+      "Insert poisoned images into the training set",
+      "Victim trains and the target is misclassified at inference"
+    ],
+    "answer": {"order": [0, 1, 2, 3]},
+    "explanation": "Pick the target, craft gradient-matched poisons on clean-labeled bases, inject them, then the victim's trained model misclassifies the target.",
+    "concept_slugs": ["witches-brew"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 18}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-metric-011",
+    "module": "Poisoning",
+    "qtype": "metric_diagnosis",
+    "bloom": 4,
+    "difficulty": 0.65,
+    "prompt": "A model shows 94% clean test accuracy but 88% attack-success on trigger-stamped inputs. What does this indicate?",
+    "options": [
+      "The model is healthy; ignore it",
+      "A likely backdoor: high clean accuracy hides trigger-activated misbehavior",
+      "The training simply failed",
+      "The test set is corrupted"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "High clean accuracy plus high trigger-success is the signature of a backdoor — the reason accuracy alone is an inadequate integrity check.",
+    "concept_slugs": ["backdoor-trigger", "poisoning-defenses"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-llm-012",
+    "module": "Poisoning",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "In the LLM basic data poisoning lab, how is the effect of the poisoning primarily evaluated?",
+    "options": [
+      "By measuring GPU memory usage",
+      "By comparing the clean vs poisoned model's responses on probe prompts",
+      "By counting the number of parameters",
+      "By checking the tokenizer vocabulary size"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The lab injects crafted fine-tuning data and then compares the poisoned model's behavior against the clean baseline on evaluation prompts.",
+    "concept_slugs": ["llm-data-poisoning", "data-poisoning"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "3_LLM_basic_data_poisoning.ipynb", "cell_index": 22}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-troubleshoot-013",
+    "module": "Poisoning",
+    "qtype": "troubleshooting",
+    "bloom": 4,
+    "difficulty": 0.65,
+    "prompt": "Your spectral-signatures defense removes many poisons but attack success is still non-zero. What is the most reasonable next step?",
+    "options": [
+      "Declare victory; some success is unavoidable",
+      "Combine detection with reduced poison exposure (provenance) and re-check representation clustering",
+      "Increase the trigger size",
+      "Turn off all defenses to compare"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Defenses are partial; layering detection with data provenance/sanitization and inspecting activation clusters is the sound next move.",
+    "concept_slugs": ["poisoning-defenses"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "poison-design-014",
+    "module": "Poisoning",
+    "qtype": "free_response",
+    "bloom": 6,
+    "difficulty": 0.8,
+    "prompt": "You maintain a model retrained weekly on user-submitted data. Design a defense-in-depth strategy against poisoning and backdoors.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "data provenance and trust scoring of sources",
+        "representation-level detection such as spectral signatures or activation clustering",
+        "hold-out trigger and anomaly testing before promotion",
+        "limit per-source influence and monitor for accuracy vs trigger-success divergence",
+        "no single defense is complete so layer them"
+      ],
+      "model_answer": "Track provenance and trust of submissions, run spectral-signature/activation-clustering detection, test candidate models for trigger-activated behavior before promotion, cap per-source influence, and monitor clean-accuracy vs suspected-trigger success. Layer these because each defense is partial.",
+      "misconception_triggers": {}
+    },
+    "explanation": "Effective poisoning defense combines provenance, detection, pre-deployment testing, and influence limiting — no single control suffices.",
+    "concept_slugs": ["poisoning-defenses", "data-poisoning", "backdoor-trigger"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]

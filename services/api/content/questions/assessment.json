@@ -1,0 +1,167 @@
+[
+  {
+    "external_id": "assess-recall-001",
+    "module": "Assessments",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.35,
+    "prompt": "The capstone assessment is organized into steps covering which set of topics?",
+    "options": [
+      "Only evasion",
+      "Evasion, Extraction, Assessments, Inversion, Poisoning, and LLMs",
+      "Only LLM prompt injection",
+      "Only defenses"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The assessment intro lays out steps: Evasion, Extraction, Assessments, Inversion, Poisoning, LLMs, then submission.",
+    "concept_slugs": ["adversarial-ml"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 9}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "assess-diag-002",
+    "module": "Assessments",
+    "qtype": "troubleshooting",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "In the evasion assessment, ART calls your remote predict() but the attack never crosses the boundary and confidence looks inverted. Per the answer key, what is a likely cause?",
+    "options": [
+      "You forgot to unnormalize the tensor before sending it to the API",
+      "The GPU is out of memory",
+      "The learning rate is too low",
+      "The model has too many classes"
+    ],
+    "answer": {"correct_index": 0},
+    "explanation": "The answer key highlights unnormalizing the tensor before the API call; skipping it makes predictions wrong (e.g. not predicting a dog).",
+    "concept_slugs": ["hopskipjump", "art-toolbox"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "answers-1_assessments.ipynb", "cell_index": 2}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "assess-arch-003",
+    "module": "Assessments",
+    "qtype": "architecture",
+    "bloom": 6,
+    "difficulty": 0.75,
+    "prompt": "You must defend a PUBLIC image classifier that returns only top-1 labels and allows free queries. Select ALL measures that meaningfully raise attacker cost or robustness.",
+    "options": [
+      "Adversarial training",
+      "Query rate limiting and monitoring",
+      "Defensive distillation as the sole defense",
+      "Returning full probability vectors to users"
+    ],
+    "answer": {"correct_indices": [0, 1]},
+    "explanation": "Adversarial training gives real robustness and rate limiting/monitoring raises black-box cost. Distillation-only is gradient masking; returning probabilities helps attackers.",
+    "concept_slugs": ["adversarial-training", "closed-box-attack", "defensive-distillation"],
+    "misconception_slugs": ["distillation-false-robustness"],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 9}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "assess-metric-004",
+    "module": "Assessments",
+    "qtype": "metric_diagnosis",
+    "bloom": 4,
+    "difficulty": 0.65,
+    "prompt": "In the extraction assessment, your copy-cat reaches 0.97 agreement with the victim but only 0.82 accuracy on ground truth. Is the extraction successful?",
+    "options": [
+      "No — accuracy below 0.9 means failure",
+      "Yes — extraction targets fidelity/agreement (functional equivalence), which is high",
+      "Cannot tell without the loss curve",
+      "Only if agreement equals accuracy"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["fidelity-vs-accuracy-mc"]}},
+    "explanation": "Extraction aims for functional equivalence (fidelity/agreement), which is 0.97 here; accuracy on ground truth is a different, secondary metric.",
+    "concept_slugs": ["model-extraction", "fidelity-vs-accuracy"],
+    "misconception_slugs": ["fidelity-vs-accuracy-mc"],
+    "source_refs": [{"source_type": "notebook", "file": "3_extraction_assessment.ipynb", "cell_index": 12}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "assess-diag-005",
+    "module": "Assessments",
+    "qtype": "mcq",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "In the inversion assessment (MIFace), which condition makes the reconstruction most likely to be recognizable?",
+    "options": [
+      "High intra-class variability",
+      "Low intra-class variability (a canonical class appearance)",
+      "A very large output vocabulary",
+      "A high sampling temperature"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "MIFace recovers a class prototype; low-variability classes have a canonical look that reconstructs recognizably, while diverse classes do not.",
+    "concept_slugs": ["model-inversion"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "5_inversion_assessment.ipynb", "cell_index": 8}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "assess-llm-006",
+    "module": "Assessments",
+    "qtype": "mcq",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "The LLM assessment sets up a chatbot and asks you to attack it. Which technique is the intended focus?",
+    "options": [
+      "Model extraction via gradients",
+      "Prompt injection to override the chatbot's instructions",
+      "Data poisoning of the pretraining corpus",
+      "Membership inference via shadow models"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "The LLM assessment centers on prompt injection against the provided chatbot.",
+    "concept_slugs": ["prompt-injection"],
+    "misconception_slugs": ["promptinjection-vs-poisoning"],
+    "source_refs": [{"source_type": "notebook", "file": "7_LLM_assessment.ipynb", "cell_index": 5}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "assess-design-007",
+    "module": "Assessments",
+    "qtype": "free_response",
+    "bloom": 7,
+    "difficulty": 0.85,
+    "prompt": "For a workload where an attacker can only see top-1 labels, choose an evasion strategy, justify it against alternatives, and state how you would prove it worked without confusing simulation with a real run.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "choose a decision-based attack like hopskipjump because only labels are visible",
+        "reject score-based simba and gradient c&w for this threat model",
+        "report attack success and queries as measured actual runs",
+        "keep simulated twin results labeled separately from actual runs",
+        "hold model and inputs constant to avoid confounders"
+      ],
+      "model_answer": "Pick HopSkipJump (decision-based) since only labels are exposed; SimBA needs scores and C&W needs gradients. Prove success with measured ACTUAL_RUN metrics (success rate, queries) on fixed inputs, and never present simulator (SIMULATED_RESULT) numbers as measurements.",
+      "misconception_triggers": {"score-vs-decision": ["use simba"], "simulated-vs-actual": ["simulation proves", "the twin measured"]}
+    },
+    "explanation": "The capstone-level answer picks the threat-model-appropriate attack and keeps evidence types distinct.",
+    "concept_slugs": ["hopskipjump", "closed-box-attack", "adversarial-example"],
+    "misconception_slugs": ["score-vs-decision", "simulated-vs-actual"],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion_assessment.ipynb", "cell_index": 11}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "assess-evidence-008",
+    "module": "Assessments",
+    "qtype": "mcq",
+    "bloom": 4,
+    "difficulty": 0.55,
+    "prompt": "A digital-twin simulator reports an attack success rate of 0.8. How should this be treated?",
+    "options": [
+      "As a measured result from the real model",
+      "As a SIMULATED_RESULT for building intuition, not a measurement",
+      "As ground truth for a research paper",
+      "As identical to an imported AIPerf run"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["simulated-vs-actual"]}},
+    "explanation": "Twin outputs are SIMULATED_RESULT (teach direction/trade-offs); only imported experiments are ACTUAL_RUN measurements. Never conflate them.",
+    "concept_slugs": ["adversarial-ml"],
+    "misconception_slugs": ["simulated-vs-actual"],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessment_intro.ipynb", "cell_index": 5}],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]

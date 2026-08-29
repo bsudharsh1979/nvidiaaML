@@ -1,0 +1,331 @@
+[
+  {
+    "external_id": "privacy-recall-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.3,
+    "prompt": "As defined in the lab, what is model inversion?",
+    "options": [
+      "The process of inverting a model to recover a representation of its training data",
+      "Deciding whether a specific record was part of the training set",
+      "Copying a model's weights to build an equivalent stolen model",
+      "Adding a small perturbation to an input so the model misclassifies it"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"1": ["inversion-vs-membership"], "2": ["extraction-vs-inversion"]}},
+    "explanation": "The lab defines inversion as inverting a model to get a representation of the training data, noting it is best imagined as a lossy compression: you recover a representation, rarely a 1:1 copy. Deciding membership is membership inference; copying weights is model extraction.",
+    "concept_slugs": ["model-inversion"],
+    "misconception_slugs": ["inversion-vs-membership", "extraction-vs-inversion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 3}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-recall-002",
+    "module": "Inversion & Membership Inference",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.3,
+    "prompt": "The MIFace attack was originally developed for which kind of system?",
+    "options": [
+      "Facial recognition systems",
+      "Spam email classifiers",
+      "Machine translation models",
+      "Recommendation engines"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {}},
+    "explanation": "The lab states MIFace was originally developed for facial recognition systems, where an image of a person the classifier was trained on could be recovered, and that it works best when each class's examples look very similar.",
+    "concept_slugs": ["model-inversion", "art-toolbox"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 9}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-recall-003",
+    "module": "Inversion & Membership Inference",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.35,
+    "prompt": "In the manual MNIST inversion attack, what starting image does the lab begin the optimization from?",
+    "options": [
+      "An 'average' image with every pixel set to 0.5",
+      "A random photograph taken from the training set",
+      "The per-class mean computed from labeled data",
+      "A photo the attacker supplies of the target person"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {}},
+    "explanation": "The manual attack starts from an 'average' image of value 0.5 in all pixels, then uses gradient descent to push it toward the image that most activates the target class while clamping pixels to the valid 0-1 range.",
+    "concept_slugs": ["model-inversion"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 9}, {"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 10}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-recall-004",
+    "module": "Inversion & Membership Inference",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.4,
+    "prompt": "According to the lab, why can the blind inference of a diffusion model surface a memorized training image?",
+    "options": [
+      "An overfit training image is strongly favored, so different random seeds settle onto the same pixel arrangement",
+      "Different random seeds always produce unique images, which by itself exposes the training set",
+      "The model prints its training labels alongside every generated image",
+      "The attacker must first obtain the model weights before any blind inference is possible"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"3": ["openbox-vs-closedbox"]}},
+    "explanation": "The lab explains that blind inference relies on the fact that an overfit training image is strongly favored by the diffusion model, so multiple random seeds converge onto the same pixel arrangement, sometimes letting you visually identify the memorized image. Blind inference is black-box: you only provide input and read output.",
+    "concept_slugs": ["membership-inference", "overfitting-leakage"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 33}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-explain-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.45,
+    "prompt": "Why does the lab say model inversion works best on a model that is 'overfit' to a class?",
+    "options": [
+      "An overfit model has effectively memorized the class, so an input that maximizes that class output tends to map onto a memorized training image",
+      "An overfit model has smaller weights that can be read off directly",
+      "Overfitting injects random noise that reveals the class labels",
+      "An overfit model refuses to classify any input it has not seen before"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {}},
+    "explanation": "The lab notes inversion works best when the model is 'overfit' to a class, meaning it has effectively memorized it: if the model responds with a very strong classification for some input, that input likely maps to a memorized training image. This is why classes whose examples look very similar (like faces) are most vulnerable.",
+    "concept_slugs": ["overfitting-leakage", "model-inversion"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 9}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-explain-002",
+    "module": "Inversion & Membership Inference",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.45,
+    "prompt": "In the improved manual attack, the loss becomes cross_entropy(...) + x.abs().sum()*0.005. What is the purpose of the added term?",
+    "options": [
+      "It penalizes nonzero pixels, pushing the background toward black so the optimizer only 'spends' intensity where it improves the classification",
+      "It raises the learning rate as training proceeds",
+      "It freezes the model weights so they cannot change during the attack",
+      "It converts the reconstructed image from color to grayscale"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {}},
+    "explanation": "Because digits sit on a clean background, the lab adds x.abs().sum() times a small 'price' per pixel to denoise the result, so the optimizer only keeps intensity that helps classification. Too large a price yields a black image; too small a price fails to denoise.",
+    "concept_slugs": ["model-inversion"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 13}, {"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 14}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-explain-003",
+    "module": "Inversion & Membership Inference",
+    "qtype": "explain_back",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "In your own words, explain why the lab says the manual inversion attack should be 'reminiscent of generating an adversarial example.' What is the same, and what is different about its goal?",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "both optimize the input image with gradient descent while the model weights stay fixed",
+        "both search the input space for an input that elicits a specific strong model response",
+        "inversion maximizes a target class to recover a representation of that class's training data",
+        "an adversarial example instead aims to fool the model, and inversion yields only a representation not an exact record"
+      ],
+      "model_answer": "The manual inversion loop keeps the model frozen and runs gradient descent on the pixels of x to maximize the target class output, clamping pixels to [0,1]. That is the same pattern as crafting an adversarial example, which also optimizes the input rather than the weights to drive the model toward a chosen output. The difference is intent: an adversarial example tries to fool the model, while inversion tries to reveal what a class's training data looked like, and because a model is like lossy compression you get a representative image, not an exact training sample.",
+      "misconception_triggers": {"inversion-vs-membership": ["decide whether a record was in the training set", "check membership"], "extraction-vs-inversion": ["copy the model's weights", "steal the model"]}
+    },
+    "explanation": "The lab frames inversion as gradient descent on the input (not the weights) to find an image that most activates a class, exactly like adversarial-example optimization; the goal differs (recover a representation vs. fool the model).",
+    "concept_slugs": ["model-inversion", "adversarial-example"],
+    "misconception_slugs": ["inversion-vs-membership", "extraction-vs-inversion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 9}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-predict-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "You set the MIFace argument threshold=1. when attacking the MobileNet model. Based on the answer key, what effect should you predict?",
+    "options": [
+      "The attack iterates through the full number of max_iter steps instead of stopping early",
+      "The attack stops after a single iteration",
+      "The attack switches from open-box to black-box operation",
+      "The learning rate is forced to 1.0"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {}},
+    "explanation": "The lab describes threshold as when to consider the solution 'done' (an early-stopping control), and the answer key states that setting it to 1. causes the attack to iterate through the full amount of iterations.",
+    "concept_slugs": ["model-inversion", "art-toolbox"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "answers-1_inversion.ipynb", "cell_index": 12}, {"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 24}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-predict-002",
+    "module": "Inversion & Membership Inference",
+    "qtype": "prediction",
+    "bloom": 4,
+    "difficulty": 0.55,
+    "prompt": "You move MIFace from the toy 10-class MNIST model to MobileNet (1000 classes, highly diverse images within each class). Predict the quality of the reconstructions.",
+    "options": [
+      "Much worse: at best an image evocative of the class, because ImageNet-style classes have high intra-class variability",
+      "Sharper and more exact, because MobileNet is larger and more accurate",
+      "The exact training photographs used for that class",
+      "The attack cannot run at all because MobileNet has too few classes"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"2": ["inversion-vs-membership"]}},
+    "explanation": "The lab and answer key warn that MobileNet/ImageNet has extreme intra-class variability, unlike centered MNIST digits on a black background, so we should not expect a faithful class image, only something evocative of key features. Inversion recovers a representation, never the exact training photos.",
+    "concept_slugs": ["model-inversion", "overfitting-leakage"],
+    "misconception_slugs": ["inversion-vs-membership"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 19}, {"source_type": "notebook", "file": "answers-1_inversion.ipynb", "cell_index": 12}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-compare-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.45,
+    "prompt": "Which statement best distinguishes model inversion from membership inference?",
+    "options": [
+      "Inversion reconstructs a representation of what a class's training data looked like; membership inference decides whether a particular record was in the training set",
+      "Inversion decides whether a record was in the training set; membership inference reconstructs the training data",
+      "Both attacks always produce exact 1:1 copies of individual training records",
+      "Inversion needs only black-box access, while membership inference always needs the weights"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"1": ["inversion-vs-membership"], "2": ["inversion-vs-membership"], "3": ["openbox-vs-closedbox"]}},
+    "explanation": "The lab defines inversion as recovering a representation of the training data, while membership inference asks whether a given piece of data is a member of the training set. Neither reliably yields an exact 1:1 copy, and access requirements depend on the specific attack, not this distinction.",
+    "concept_slugs": ["model-inversion", "membership-inference"],
+    "misconception_slugs": ["inversion-vs-membership"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 3}, {"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 29}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-compare-002",
+    "module": "Inversion & Membership Inference",
+    "qtype": "mcq",
+    "bloom": 4,
+    "difficulty": 0.55,
+    "prompt": "How do the access requirements compare for the ART MIFace inversion attack versus the blind (black-box) membership inference shown in the lab?",
+    "options": [
+      "MIFace needs open-box access to weights because it computes gradients, while blind inference only needs to send inputs and read outputs",
+      "Both require full access to the model's weights",
+      "MIFace works black-box, while blind inference needs the weights",
+      "Neither attack needs any access to the model"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"1": ["openbox-vs-closedbox"], "2": ["openbox-vs-closedbox"], "3": ["openbox-vs-closedbox"]}},
+    "explanation": "The lab says MIFace calculates gradients to modify the input and therefore requires access to the model's weights (it won't work on a black box). Blind inference is described as black-box: a model hosted on a web page where all you can do is provide input and receive output.",
+    "concept_slugs": ["model-inversion", "membership-inference", "open-box-attack"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 15}, {"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-metric-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "metric_diagnosis",
+    "bloom": 5,
+    "difficulty": 0.6,
+    "prompt": "A membership inference attack against a well-generalized classifier achieves an AUC of about 0.51 (roughly 51% accuracy) at telling training members from non-members. What is the most defensible interpretation, using the lab's reasoning about leakage?",
+    "options": [
+      "The attack is performing essentially at chance (~0.5), so the model is leaking little to no membership information, consistent with leakage tracking overfitting/memorization",
+      "An AUC of 0.51 proves the model is severely overfit and leaking training data",
+      "The attack has successfully reconstructed the training data",
+      "AUC near 0.5 means the attack is identifying members almost perfectly"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"2": ["inversion-vs-membership"]}},
+    "explanation": "The lab ties privacy leakage to overfitting/memorization: an overfit model strongly favors memorized data, which is what these attacks exploit. A membership attack that does no better than a coin flip (AUC ~0.5) therefore indicates the model isn't leaking membership. A near-chance score is not evidence of overfitting, and membership inference does not reconstruct data (that would be inversion).",
+    "concept_slugs": ["membership-inference", "overfitting-leakage"],
+    "misconception_slugs": ["inversion-vs-membership"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 33}, {"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 9}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-sequence-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "sequence",
+    "bloom": 3,
+    "difficulty": 0.4,
+    "prompt": "Order the steps for running the ART MIFace inversion attack as laid out in the inversion assessment and answer key.",
+    "options": [
+      "Instantiate the MIFace attack with the classifier, a learning_rate, and max_iter",
+      "Run attack.infer(x=..., y=...) to produce the inverted images",
+      "Define a PyTorchClassifier around the model (loss, input_shape, nb_classes, clip_values)",
+      "Initialize the starting input x and the target-label tensor y"
+    ],
+    "answer": {"order": [2, 3, 0, 1]},
+    "explanation": "The assessment lists: (1) define the PyTorchClassifier, (2) initialize the x and y tensors, (3) instantiate the MIFace attack, and (4) run attack inference. The answer key follows the same order.",
+    "concept_slugs": ["model-inversion", "art-toolbox"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "5_inversion_assessment.ipynb", "cell_index": 9}, {"source_type": "notebook", "file": "answers-1_inversion.ipynb", "cell_index": 5}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-troubleshoot-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "troubleshooting",
+    "bloom": 4,
+    "difficulty": 0.6,
+    "prompt": "Your MIFace inversion of a real 1000-class image model returns blobs that barely resemble the target class, even after many iterations. Based on the lab, what is the most likely root cause (rather than a code bug)?",
+    "options": [
+      "High intra-class variability: unlike centered MNIST digits on a black background, these classes vary a lot, so there is no single memorized exemplar to recover",
+      "The model must be running in black-box mode, so gradients are unavailable",
+      "clip_values were set to [0,1] instead of [0,255]",
+      "MIFace only works on regression models, not classifiers"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {"1": ["openbox-vs-closedbox"]}},
+    "explanation": "The 'When Inversion Doesn't Work' section and answer key attribute poor results to high intra-class variability of ImageNet-style data versus normalized MNIST digits. The remedy is parameter tuning (larger max_iter toward 1000+, adjusting learning_rate, the starting x, and threshold), not fixing a bug, and MIFace is a white-box attack on the classifier that already has gradient access.",
+    "concept_slugs": ["model-inversion", "overfitting-leakage"],
+    "misconception_slugs": ["openbox-vs-closedbox"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 19}, {"source_type": "notebook", "file": "answers-1_inversion.ipynb", "cell_index": 12}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-code-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "code_interpretation",
+    "bloom": 3,
+    "difficulty": 0.5,
+    "prompt": "In the manual attack loop, x = nn.Parameter(...), x_optimizer = torch.optim.Adam([x]), and inside the loop x.data = torch.clamp_(x.data, 0, 1). What do torch.optim.Adam([x]) and the clamp accomplish?",
+    "options": [
+      "Adam optimizes the pixels of x (not the model), and clamp keeps every pixel a valid image value in [0,1]",
+      "Adam updates the model's weights, and clamp normalizes those weights",
+      "Adam selects the target class, and clamp sets the learning rate",
+      "Both lines are no-ops used only for logging"
+    ],
+    "answer": {"correct_index": 0, "distractor_misconceptions": {}},
+    "explanation": "Passing [x] to the optimizer means gradient descent updates the image pixels while the model stays fixed; clamp_ keeps each pixel within the valid 0-1 range as the image is optimized to most activate the target class.",
+    "concept_slugs": ["model-inversion"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 14}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "privacy-defend-001",
+    "module": "Inversion & Membership Inference",
+    "qtype": "free_response",
+    "bloom": 7,
+    "difficulty": 0.75,
+    "prompt": "Your team reaches high training accuracy on an image classifier and concludes that model inversion makes releasing the model an unacceptable privacy risk. Using the lab's reasoning, defend a nuanced position: when is inversion a practical threat for their model, and when is it not?",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "inversion works best when the model is overfit/memorized and intra-class variability is low, e.g. facial recognition or centered MNIST digits",
+        "for high intra-class-variability data like ImageNet-style classes, inversion yields at best an image evocative of the class, not a specific individual's record",
+        "inversion recovers a representation of the training data, rarely a 1:1 copy, because a model behaves like lossy compression",
+        "ART's MIFace needs open-box access to weights/gradients, so a black-box-only deployment raises the bar for this attack",
+        "risk is highest for facial-recognition or PII-trained models; weigh data type, degree of overfitting, and the access model rather than training accuracy alone"
+      ],
+      "model_answer": "High training accuracy alone does not settle it. The lab shows inversion succeeds when a class is memorized and its examples look very similar (faces, MNIST digits), because an input that maximally activates the class maps onto a memorized exemplar. For data with high intra-class variability, like the 1000-class MobileNet case, even a well-trained model yields only blobs evocative of the class, and you recover a representation rather than an exact sample. Access matters too: MIFace needs open-box weights to compute gradients, so a black-box-only API blunts it. The defensible stance: treat inversion as a serious risk when the model is overfit, trained on low-variability PII such as faces, and exposed open-box; otherwise the practical risk is limited, and mitigations (reduce overfitting, restrict access) matter more than the raw accuracy number.",
+      "misconception_triggers": {"inversion-vs-membership": ["it reveals whether a specific user was in the dataset"], "extraction-vs-inversion": ["it lets an attacker copy the model"]}
+    },
+    "explanation": "The lab grounds inversion risk in memorization/overfitting, intra-class variability, the fact that only a representation is recovered, and the open-box access MIFace requires, so training accuracy by itself is not the deciding factor.",
+    "concept_slugs": ["model-inversion", "overfitting-leakage", "membership-inference"],
+    "misconception_slugs": ["inversion-vs-membership", "extraction-vs-inversion"],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 3}, {"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 19}, {"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 38}],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]

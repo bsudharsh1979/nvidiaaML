@@ -1,0 +1,162 @@
+[
+  {
+    "external_id": "def-recall-001",
+    "module": "Defense",
+    "qtype": "mcq",
+    "bloom": 1,
+    "difficulty": 0.3,
+    "prompt": "What is adversarial training?",
+    "options": [
+      "Training only on clean data with heavy augmentation",
+      "Training on adversarial examples to increase robustness",
+      "Training two models to compete forever",
+      "Encrypting the training data"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Adversarial training augments training with adversarial examples (e.g. PGD), improving robust accuracy at some cost to clean accuracy.",
+    "concept_slugs": ["adversarial-training"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "def-explain-002",
+    "module": "Defense",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.55,
+    "prompt": "Why is defensive distillation considered 'gradient masking' rather than true robustness?",
+    "options": [
+      "It deletes the model's weights",
+      "It smooths/shrinks input gradients so gradient attacks struggle, but strong/gradient-free attacks still succeed",
+      "It only works on text models",
+      "It increases clean accuracy to 100%"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["distillation-false-robustness"]}},
+    "explanation": "Distillation hides the gradients attackers use, giving false robustness; Carlini & Wagner defeated it, showing the model wasn't truly robust.",
+    "concept_slugs": ["defensive-distillation", "carlini-wagner"],
+    "misconception_slugs": ["distillation-false-robustness"],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 30}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "def-compare-003",
+    "module": "Defense",
+    "qtype": "mcq",
+    "bloom": 3,
+    "difficulty": 0.6,
+    "prompt": "A defense blocks FGSM (a weak gradient attack) but collapses under C&W and HopSkipJump. What should you conclude?",
+    "options": [
+      "It is genuinely robust",
+      "It is gradient masking, not real robustness",
+      "The evaluation is invalid",
+      "FGSM is stronger than C&W"
+    ],
+    "answer": {"correct_index": 1, "distractor_misconceptions": {"0": ["distillation-false-robustness"]}},
+    "explanation": "Real robustness holds under strong and gradient-free attacks. Passing only weak gradient attacks is the signature of gradient masking.",
+    "concept_slugs": ["defensive-distillation", "adversarial-training"],
+    "misconception_slugs": ["distillation-false-robustness"],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion-closed-box.ipynb", "cell_index": 24}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "def-predict-004",
+    "module": "Defense",
+    "qtype": "prediction",
+    "bloom": 3,
+    "difficulty": 0.55,
+    "prompt": "You strengthen adversarial training. Predict the effect on clean accuracy and robust accuracy.",
+    "options": [
+      "Both rise without limit",
+      "Robust accuracy rises while clean accuracy typically drops somewhat",
+      "Both drop to zero",
+      "No effect on either"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Adversarial training trades some clean accuracy for genuine robustness — the well-known robustness/accuracy trade-off.",
+    "concept_slugs": ["adversarial-training"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_poisoning.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "def-recall-005",
+    "module": "Defense",
+    "qtype": "mcq",
+    "bloom": 2,
+    "difficulty": 0.5,
+    "prompt": "In the assessments lab, what is Alibi's Anchors technique used for?",
+    "options": [
+      "Generating adversarial examples",
+      "Explaining which minimal input features drive a prediction (interpretability)",
+      "Training the victim model",
+      "Encrypting model outputs"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Alibi Anchors produce high-precision rules over interpretable features, helping audit models and understand attack surfaces.",
+    "concept_slugs": ["explainability-alibi"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_assessments.ipynb", "cell_index": 58}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "def-how-006",
+    "module": "Defense",
+    "qtype": "mcq",
+    "bloom": 4,
+    "difficulty": 0.65,
+    "prompt": "Why must a defense be evaluated with STRONG and gradient-free attacks, not just FGSM?",
+    "options": [
+      "To make evaluation faster",
+      "Because weak/gradient attacks can be fooled by gradient masking, overstating robustness",
+      "Because gradient-free attacks are always weaker",
+      "Because FGSM is deprecated"
+    ],
+    "answer": {"correct_index": 1},
+    "explanation": "Weak or purely gradient-based evaluations can be defeated by masking; strong and gradient-free attacks reveal true robustness.",
+    "concept_slugs": ["adversarial-training", "defensive-distillation", "hopskipjump"],
+    "misconception_slugs": ["distillation-false-robustness"],
+    "source_refs": [{"source_type": "notebook", "file": "2_evasion-closed-box.ipynb", "cell_index": 24}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "def-multi-007",
+    "module": "Defense",
+    "qtype": "multi_select",
+    "bloom": 3,
+    "difficulty": 0.6,
+    "prompt": "Which are legitimate ways to REDUCE privacy leakage (membership inference / extraction)? (Select all that apply.)",
+    "options": ["Differential privacy", "Reducing overfitting", "Returning richer confidence scores", "Rate limiting and query monitoring"],
+    "answer": {"correct_indices": [0, 1, 3]},
+    "explanation": "DP bounds attacker advantage, less overfitting reduces leakage, and rate limiting/monitoring raises attack cost. Returning richer scores helps attackers, not defenders.",
+    "concept_slugs": ["overfitting-leakage", "membership-inference", "model-extraction"],
+    "misconception_slugs": [],
+    "source_refs": [{"source_type": "notebook", "file": "1_inversion_and_membership_inference.ipynb", "cell_index": 28}],
+    "evidence_type": "COURSE_SOURCE"
+  },
+  {
+    "external_id": "def-freeresp-008",
+    "module": "Defense",
+    "qtype": "free_response",
+    "bloom": 7,
+    "difficulty": 0.85,
+    "prompt": "A colleague proposes defensive distillation as your only evasion defense. Argue for or against, citing evidence, and propose a stronger posture.",
+    "options": [],
+    "answer": {
+      "key_points": [
+        "defensive distillation is gradient masking not true robustness",
+        "carlini and wagner broke distillation",
+        "must evaluate with strong and gradient-free attacks",
+        "prefer adversarial training accepting a clean-accuracy cost",
+        "add monitoring and rate limiting for black-box attacks"
+      ],
+      "model_answer": "Argue against: distillation only masks gradients and was broken by C&W, so it gives false robustness. Evaluate with strong/gradient-free attacks and prefer adversarial training (accepting some clean-accuracy loss), plus rate limiting and monitoring for black-box attacks.",
+      "misconception_triggers": {"distillation-false-robustness": ["distillation is robust", "distillation makes it robust"]}
+    },
+    "explanation": "The defensible position rejects distillation-as-robustness and argues for adversarial training plus operational controls.",
+    "concept_slugs": ["defensive-distillation", "adversarial-training", "carlini-wagner"],
+    "misconception_slugs": ["distillation-false-robustness"],
+    "source_refs": [{"source_type": "notebook", "file": "1_evasion-open-box.ipynb", "cell_index": 30}],
+    "evidence_type": "COURSE_SOURCE"
+  }
+]
